@@ -1,4 +1,4 @@
-# baseline - 2026-11-28 11:08
+# Before Lite Home — Skyworth/Flipkart Android TV 10, 1.7 GB RAM (2026-11-28)
 
 | Metric | Value |
 |---|---|

@@ -62,7 +62,7 @@ is_home() {
 
 restore_home() {
   warn "Lite Home didn't come up as the home screen. Putting the stock launcher back."
-  run bash scripts/restore.sh $(awk '$1 == "home" {print $2}' debloat/packages.txt)
+  run bash scripts/restore.sh $(bash scripts/packages.sh "$(tv getprop ro.product.manufacturer)" home | awk '{print $2}')
 }
 
 echo "${B}Lite Home installer${N}  ${D}(log: $LOG)${N}"
@@ -70,8 +70,13 @@ echo "${B}Lite Home installer${N}  ${D}(log: $LOG)${N}"
 # 1 ─────────────────────────────────────────────────────────────
 step "Checking your computer"
 if ! command -v adb >/dev/null; then
-  command -v brew >/dev/null || die "adb is missing. Install Android platform-tools: https://developer.android.com/tools/releases/platform-tools"
-  run brew install --cask android-platform-tools || die "Couldn't install adb"
+  if command -v brew >/dev/null; then
+    run brew install --cask android-platform-tools || die "Couldn't install adb"
+  elif command -v apt-get >/dev/null; then
+    run sudo apt-get install -y adb || die "Couldn't install adb. Try: sudo apt-get update && sudo apt-get install adb"
+  else
+    die "adb is missing. Install Android platform-tools: https://developer.android.com/tools/releases/platform-tools"
+  fi
 fi
 ok "adb $(adb version | head -1 | awk '{print $NF}')"
 if [[ -n $APK ]]; then
@@ -120,6 +125,12 @@ sdk=$(tv getprop ro.build.version.sdk)
 ram=$(tv grep MemTotal /proc/meminfo | awk '{print int($2/1024)}')
 FREE_BEFORE=$(free_mb)
 say "Model:    $model"
+brand=$(tv getprop ro.product.manufacturer | tr '[:upper:]' '[:lower:]')
+case $brand in
+  xiaomi) warn "Mi TV support is new and not yet tested on a real Mi TV. If Home doesn't open Lite Home, PatchWall is put back automatically." ;;
+  skyworth) ;;
+  *) say "No app list for '$brand' yet: only the common Google extras will be offered." ;;
+esac
 say "Android:  $release (API $sdk)"
 say "Memory:   $ram MB total, $FREE_BEFORE MB free"
 ((sdk >= 29)) || die "Lite Home needs Android 10 or newer."
@@ -164,7 +175,7 @@ say "Optional: turn off preinstalled extras (ad screensaver, Chromecast, Play Mo
 say "Only apps found on this TV are touched, and each one can be turned back on."
 while read -r b p rest; do
   [[ $b =~ ^[123]$ && -n $(tv pm path "$p") ]] && say "  ${D}$p  ${rest#\#}${N}"
-done < <(grep -vE '^[[:space:]]*(#|$)' debloat/packages.txt)
+done < <(bash scripts/packages.sh "$(tv getprop ro.product.manufacturer)")
 ask DEBLOAT "Turn these off? (all / none)" all
 if [[ $DEBLOAT == all ]]; then
   for b in 1 2 3; do run bash scripts/debloat.sh "$b"; done

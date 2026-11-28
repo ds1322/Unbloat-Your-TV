@@ -1,0 +1,8 @@
+# Xiaomi / Mi / Redmi TVs with PatchWall (Mi TV 4A, 4X, 5X, ...). ro.product.manufacturer = Xiaomi
+# NOT YET VERIFIED ON A REAL MI TV. The installer checks that Home opens Lite Home and puts PatchWall back if not.
+# Have a Mi TV? Run `make inventory`, check reports/inventory/processes.txt and send a PR with measured numbers.
+
+home com.mitv.tvhome                                    # PatchWall home screen (stock launcher)
+home com.mitv.tvhome.atv                                # PatchWall, Android TV build
+
+# Batch 2 (Mi extras) is left empty on purpose until someone measures it on a real TV.

@@ -18,6 +18,9 @@ step say in one line what happens next. Never paste raw logs unless asked; summa
    - Settings › Device Preferences › Developer options › turn on **USB debugging**
    - Settings › Network & Internet › their Wi-Fi › read out the **IP address**
    Confirm the computer is on the same Wi-Fi.
+   On **Windows**, the installer runs inside WSL with the prebuilt APK: follow `docs/windows.md`.
+   On a **Mi / Xiaomi TV**, say that PatchWall support is new: if Home doesn't open Lite Home, the
+   installer puts PatchWall back by itself.
 3. **Choices.** Ask:
    - Look: **holo** (sci-fi starfield, 3D card ring) or **glass** (calm, big clock, macOS-style dock).
      Switchable later from Menu › Theme.
@@ -55,7 +58,8 @@ one sentence, fix it, rerun.
    settings, Play Store, Google Play services, the active keyboard
    (`adb shell settings get secure default_input_method`), voice search (`katniss`), HDMI/TV input apps
    (`*tvinput*`, `*livetv*`, `com.mediatek.*`), or apps they watch on.
-3. After the user confirms, append them to `debloat/packages.txt` as batch `3` and run
+3. After the user confirms, append them to `debloat/packages.txt` as batch `3`
+   (brand-only apps belong in `debloat/vendors/<brand>.txt`; `scripts/packages.sh <manufacturer>` shows the merged list) and run
    `make debloat BATCH=3`. `scripts/debloat.sh` has a protected list as a safety net; don't edit it to
    get around a skip.
 4. Apps the user installed: uninstall (`adb uninstall <pkg>`) only on explicit request.

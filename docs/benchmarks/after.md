@@ -1,4 +1,4 @@
-# after - 2026-11-28 12:20
+# After Lite Home — same TV
 
 | Metric | Value |
 |---|---|

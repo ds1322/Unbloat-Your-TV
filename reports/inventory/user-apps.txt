@@ -1,6 +1,0 @@
-com.amazon.amazonvideo.livingroom
-com.sm.tvfiletansfer
-com.spotify.tv.android
-com.yablio.sendfilestotv
-in.startv.hotstar
-org.localsend.localsend_app

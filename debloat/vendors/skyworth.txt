@@ -1,0 +1,15 @@
+# Skyworth-made TVs (sold as Flipkart / MarQ / Motorola / Thomson in India). ro.product.manufacturer = skyworth
+# Measured on a Skyworth/Flipkart Android TV 10, 1.7 GB RAM.
+
+home com.smartdevice.leanbacklauncher.customizer        # vendor rows for stock launcher, 32-39 MB
+
+2 com.smartdevice.acr.recommendation                    # ACR: watches what is on screen
+2 com.smartdevice.recommendation                        # vendor content recs, 34-38 MB
+2 fusion.android.tv.demo                                # store demo mode
+2 com.smartdevice.epopplayer                            # store demo player
+2 com.Smartdevice.emanual                               # on-screen user manual
+2 com.qjy.browser                                       # vendor browser
+2 com.smartdevice.duplebluetooth                        # dual Bluetooth audio
+2 com.tianci.localmedia                                 # USB media player
+2 com.liskovsoft.leankeyboard                           # second keyboard; Gboard is the active one
+2 com.android.deskclock                                 # clock/alarm app

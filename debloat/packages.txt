@@ -1,11 +1,12 @@
 # <batch> <package>   # reason          (debloat.sh <batch> disables; restore.sh re-enables)
 # home = old launcher (via `make make-default`). 1 = Google extras, 2 = vendor apps, 3 = services / your own picks.
+# This file is for every Android TV. Brand-specific apps live in debloat/vendors/<brand>.txt and are added
+# automatically when the TV's manufacturer matches (see scripts/packages.sh).
 # Packages missing on a TV are skipped. Memory figures were measured on a Skyworth/Flipkart Android TV 10.
 
 home com.google.android.tvlauncher                      # stock launcher, 286-348 MB
 home com.google.android.tvrecommendations               # its recommendation rows, 77-106 MB
 home com.google.android.leanbacklauncher.partnercustomizer
-home com.smartdevice.leanbacklauncher.customizer        # vendor rows for stock launcher, 32-39 MB
 home com.google.android.tungsten.setupwraith            # setup wizard: its RecoveryActivity HOME filter beats any 3rd-party launcher (white screen); factory reset re-enables
 
 1 com.google.android.backdrop                           # Ambient screensaver, shows Glance ads
@@ -18,16 +19,5 @@ home com.google.android.tungsten.setupwraith            # setup wizard: its Reco
 1 com.google.android.tv.bugreportsender                 # sends bug reports to Google
 1 com.google.android.syncadapters.calendar              # Google Calendar sync
 1 com.android.printspooler                              # printing
-
-2 com.smartdevice.acr.recommendation                    # ACR: watches what is on screen
-2 com.smartdevice.recommendation                        # vendor content recs, 34-38 MB
-2 fusion.android.tv.demo                                # store demo mode
-2 com.smartdevice.epopplayer                            # store demo player
-2 com.Smartdevice.emanual                               # on-screen user manual
-2 com.qjy.browser                                       # vendor browser
-2 com.smartdevice.duplebluetooth                        # dual Bluetooth audio
-2 com.tianci.localmedia                                 # USB media player
-2 com.liskovsoft.leankeyboard                           # second keyboard; Gboard is the active one
-2 com.android.deskclock                                 # clock/alarm app
 
 3 com.android.settings.intelligence                     # Settings search, 47 MB
