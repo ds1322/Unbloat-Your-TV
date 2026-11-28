@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.View
 import android.widget.GridLayout
 import android.widget.ImageView
@@ -222,7 +223,21 @@ class HomeActivity : Activity() {
         isFocusable = true
         contentDescription = name
         setOnClickListener { onClick() }
-        onLongClick?.let { cb -> setOnLongClickListener { cb(); true } }
+        // Hold OK = repeated key-downs; fire once and swallow the key-up so it doesn't also click.
+        onLongClick?.let { cb ->
+            var held = false
+            setOnKeyListener { v, code, e ->
+                if (code != KeyEvent.KEYCODE_DPAD_CENTER && code != KeyEvent.KEYCODE_ENTER) return@setOnKeyListener false
+                when {
+                    e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0 -> { held = false; false }
+                    e.action == KeyEvent.ACTION_DOWN -> {
+                        if (!held) { held = true; v.isPressed = false; cb() }
+                        true
+                    }
+                    else -> held
+                }
+            }
+        }
         onFocusChangeListener = View.OnFocusChangeListener { v, focused ->
             val s = if (focused) 1.08f else 1f
             v.animate().scaleX(s).scaleY(s).setDuration(150).withLayer().start()
