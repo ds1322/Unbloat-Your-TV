@@ -1,6 +1,6 @@
-BREW := $(shell brew --prefix)
-export ANDROID_HOME := $(BREW)/share/android-commandlinetools
-export JAVA_HOME := $(BREW)/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+BREW := $(shell command -v brew >/dev/null && brew --prefix)
+export ANDROID_HOME ?= $(BREW)/share/android-commandlinetools
+export JAVA_HOME ?= $(BREW)/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 export PATH := $(JAVA_HOME)/bin:$(PATH)
 
 TV ?= $(shell cat .tv-ip 2>/dev/null)
@@ -8,9 +8,15 @@ SERIAL = $(TV):5555
 APK := app/build/outputs/apk/release/app-release.apk
 KEYDIR := $(HOME)/.android
 
-.PHONY: setup connect inventory baseline after debloat restore wrapper keystore build install open make-default
+.PHONY: setup connect inventory baseline after debloat restore wrapper keystore build install open make-default print-java print-sdk
 
-# Skip dependents check: it trips on unrelated untrusted taps on this Mac.
+print-java:
+	@echo $(JAVA_HOME)/bin/java
+
+print-sdk:
+	@echo $(ANDROID_HOME)
+
+# Skip Homebrew's dependents check: unrelated broken taps make it fail.
 setup: export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
 setup: export HOMEBREW_NO_AUTO_UPDATE=1
 setup:

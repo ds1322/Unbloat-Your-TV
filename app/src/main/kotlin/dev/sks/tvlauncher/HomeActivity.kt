@@ -59,6 +59,10 @@ class HomeActivity : Activity() {
         menuCard = findViewById(R.id.menu_card)
         menuTitle = findViewById(R.id.menu_title)
 
+        // The installer passes the chosen look on first launch.
+        intent?.getStringExtra("look")?.takeIf { it == LOOK_HOLO || it == LOOK_GLASS }?.let {
+            prefs.edit().putString("look", it).apply()
+        }
         ui = if (look == LOOK_GLASS) GlassUi(this, themeRoot) else HoloUi(this, themeRoot)
         // Both looks paint an opaque full-screen background; skip the window's fill (saves a 1080p pass per frame).
         window.setBackgroundDrawable(null)
@@ -93,6 +97,10 @@ class HomeActivity : Activity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
+        intent?.getStringExtra("look")?.takeIf { it != look && (it == LOOK_HOLO || it == LOOK_GLASS) }?.let {
+            prefs.edit().putString("look", it).apply()
+            return recreate()
+        }
         if (menuLayer.visibility == View.VISIBLE) closeMenu()
         if (appsPanel.visibility == View.VISIBLE) hideApps()
         ui.focusHome()

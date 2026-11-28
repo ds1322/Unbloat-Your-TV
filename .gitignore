@@ -1,4 +1,9 @@
 .gradle/
+.kotlin/
 build/
 local.properties
+# Per-TV state: contains the TV's IP / serial number
 .tv-ip
+logs/
+reports/
+debloat/applied.log
