@@ -18,8 +18,11 @@ import android.media.tv.TvInputInfo
 import android.media.tv.TvInputManager
 import android.widget.Toast
 
-/** A home/grid tile: an app (id = package) or an HDMI input (id = "input:<name>"). */
-class Tile(val id: String, val label: String, val subtitle: String, val art: Drawable, val crop: Boolean)
+/** A home/grid tile: an app (id = package) or an HDMI input (id = "input:<name>", port = "HDMI 3"). */
+class Tile(
+    val id: String, val label: String, val subtitle: String, val art: Drawable, val crop: Boolean,
+    val icon: Drawable = art, val port: String? = null,
+)
 
 /** An HDMI input; CEC devices (e.g. "PlayStation 5") sit behind a physical port ("HDMI 3"). */
 class Input(val name: String, val port: String, val info: TvInputInfo)
@@ -49,8 +52,9 @@ object Tiles {
         val intent = launchIntent(ctx, pkg) ?: return null
         val info = pm.resolveActivity(intent, 0)?.activityInfo ?: return null
         val banner = pm.getActivityBanner(intent)
+        val icon = pm.getActivityIcon(intent)
         return Tile(pkg, info.loadLabel(pm).toString(), ctx.getString(R.string.hint_app),
-            banner ?: pm.getActivityIcon(intent), banner != null)
+            banner ?: icon, banner != null, icon)
     }
 
     fun apps(ctx: Context): List<Tile> {
@@ -86,7 +90,30 @@ object Tiles {
         val short = shortName(name)
         val (a, b) = inputColours(name)
         return Tile(INPUT + name, short, ctx.getString(R.string.hint_input, target.port),
-            inputArt(ctx, short, target.port, a, b), true)
+            inputArt(ctx, short, target.port, a, b), true, ctx.getDrawable(R.drawable.ic_gamepad)!!, target.port)
+    }
+
+    /** Most saturated-and-bright pixel of the art, capped so a glow never washes out text. */
+    fun vivid(ctx: Context, t: Tile): Int {
+        val bmp = Bitmap.createBitmap(24, 14, Bitmap.Config.ARGB_8888)
+        val d = t.art.constantState?.newDrawable(ctx.resources)?.mutate() ?: t.art
+        d.setBounds(0, 0, 24, 14)
+        d.draw(Canvas(bmp))
+        val hsv = FloatArray(3)
+        var best = FloatArray(3)
+        var bestScore = -1f
+        for (x in 0 until 24) for (y in 0 until 14) {
+            val px = bmp.getPixel(x, y)
+            if (Color.alpha(px) < 128) continue
+            Color.colorToHSV(px, hsv)
+            val score = hsv[1] * hsv[2]
+            if (score > bestScore) { bestScore = score; best = hsv.copyOf() }
+        }
+        bmp.recycle()
+        if (bestScore < 0.15f) return 0xFF7FE3FF.toInt()
+        best[1] = best[1].coerceAtMost(0.9f)
+        best[2] = best[2].coerceIn(0.55f, 0.85f)
+        return Color.HSVToColor(best)
     }
 
     private fun shortName(name: String) =

@@ -8,7 +8,7 @@ SERIAL = $(TV):5555
 APK := app/build/outputs/apk/release/app-release.apk
 KEYDIR := $(HOME)/.android
 
-.PHONY: setup connect inventory baseline after debloat restore wrapper keystore build install open
+.PHONY: setup connect inventory baseline after debloat restore wrapper keystore build install open make-default
 
 # Skip dependents check: it trips on unrelated untrusted taps on this Mac.
 setup: export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
@@ -63,3 +63,12 @@ install: build
 
 open:
 	adb -s $(SERIAL) shell am start -n dev.sks.tvlauncher/.HomeActivity
+
+# Throwaway: three design prototypes in the browser.
+designs:
+	open prototype/designs.html
+
+# Pin Lite Home as HOME, then disable the stock launcher and the setup wizard (whose HOME filter outranks ours).
+make-default:
+	bash scripts/debloat.sh home
+	adb -s $(SERIAL) shell cmd package set-home-activity dev.sks.tvlauncher/.HomeActivity

@@ -6,7 +6,7 @@ log=debloat/applied.log
 touch "$log"
 
 # Never touched, whatever packages.txt says: boot, settings, Play, voice, HDMI, keyboards, the 4 apps.
-protected='^(android|com\.android\.(systemui|tv\.settings|vending|bluetooth|shell|providers\..*)|com\.google\.android\.(gms|gsf|katniss|packageinstaller|permissioncontroller|webview|tungsten\.setupwraith|inputmethod\.latin|youtube\.tv|youtube\.tvmusic)|in\.startv\.hotstar|com\.mediatek\..*|com\.mstar\..*|com\.smartdevice\.livetv|com\.liskovsoft\.leankeyboard|com\.netflix\.ninja|com\.amazon\.amazonvideo\.livingroom|com\.spotify\.tv\.android|dev\.sks\.tvlauncher)$'
+protected='^(android|com\.android\.(systemui|tv\.settings|vending|bluetooth|shell|providers\..*)|com\.google\.android\.(gms|gsf|katniss|packageinstaller|permissioncontroller|webview|inputmethod\.latin|youtube\.tv|youtube\.tvmusic)|in\.startv\.hotstar|com\.mediatek\..*|com\.mstar\..*|com\.smartdevice\.livetv|com\.netflix\.ninja|com\.amazon\.amazonvideo\.livingroom|com\.spotify\.tv\.android|dev\.sks\.tvlauncher)$'
 
 if [[ $batch == home && -z $(tv pm path dev.sks.tvlauncher) ]]; then
   echo "refusing: install the new launcher first (make install)" >&2; exit 1

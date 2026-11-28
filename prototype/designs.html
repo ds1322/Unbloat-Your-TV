@@ -1,0 +1,516 @@
+<!doctype html>
+<!-- PROTOTYPE — throwaway. Three futuristic Lite Home designs on one page, switch with [ ] or 1/2/3.
+     Question: which direction should the real launcher take? Delete once a design is chosen. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lite Home — design prototypes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@500;700&family=Share+Tech+Mono&family=Inter:wght@100;200;300;500;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #fff; }
+  #stage { position: absolute; left: 50%; top: calc(50% - 32px); width: 1920px; height: 1080px; transform-origin: center; overflow: hidden; background: #000; }
+  .variant { position: absolute; inset: 0; overflow: hidden; }
+  svg { fill: currentColor; width: 100%; height: 100%; display: block; }
+
+  /* Wordmarks (stand-ins for real app banners) */
+  .wm { display: inline-flex; align-items: center; gap: .28em; font-family: Inter, sans-serif; font-weight: 800; white-space: nowrap; color: #fff; line-height: 1; }
+  .wm.yt { letter-spacing: -.045em; }
+  .wm.yt i { width: 1.42em; height: 1em; background: #ff0033; border-radius: .26em; position: relative; }
+  .wm.yt i::after { content: ''; position: absolute; left: .55em; top: .27em; border-left: .42em solid #fff; border-top: .23em solid transparent; border-bottom: .23em solid transparent; }
+  .wm.prime { font-weight: 700; letter-spacing: -.03em; color: #e9f6ff; }
+  .wm.prime b { color: #1aa3ff; font-weight: 700; }
+  .wm.nf { font-family: 'Bebas Neue', Impact, sans-serif; font-weight: 400; color: #e50914; font-size: 1.35em; letter-spacing: .02em; }
+  .wm.sp i { width: 1em; height: 1em; border-radius: 50%; background: #1ed760; }
+  .wm.hs { letter-spacing: -.03em; } .wm.hs b { color: #5b8cff; }
+  .wm.ps { font-family: Orbitron, sans-serif; letter-spacing: .06em; }
+
+  /* Switcher (not part of the designs) */
+  #bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; display: flex; align-items: center; gap: 14px; padding: 8px 10px; border-radius: 999px; background: #fff; color: #111; font: 600 14px Inter, sans-serif; box-shadow: 0 6px 30px rgba(0,0,0,.5); z-index: 99; user-select: none; }
+  #bar button { border: 0; background: #111; color: #fff; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 14px; }
+  #bar .hint { font-weight: 500; color: #666; font-size: 12px; }
+  #bar span { white-space: nowrap; }
+  #notes { position: fixed; right: 16px; bottom: 70px; width: 420px; padding: 18px 20px; border-radius: 16px; background: rgba(255,255,255,.96); color: #111; font: 13px/1.5 Inter, sans-serif; z-index: 99; display: none; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  #notes h3 { font-size: 15px; margin-bottom: 6px; } #notes li { margin: 4px 0 4px 16px; } #notes .cost { font-weight: 700; margin: 6px 0; }
+  #notes.show { display: block; }
+
+  /* ============ A — HOLO RING ============ */
+  .A { background: #02040b; font-family: Rajdhani, sans-serif; --c: #ff1f3d; }
+  .A canvas { position: absolute; inset: 0; }
+  .A .tint { position: absolute; inset: 0; transition: opacity 1.1s ease; }
+  .A .frame b { position: absolute; width: 60px; height: 60px; border: 2px solid rgba(120,220,255,.5); }
+  .A .frame .tl { left: 40px; top: 40px; border-right: 0; border-bottom: 0; } .A .frame .tr { right: 40px; top: 40px; border-left: 0; border-bottom: 0; }
+  .A .frame .bl { left: 40px; bottom: 40px; border-right: 0; border-top: 0; } .A .frame .br { right: 40px; bottom: 40px; border-left: 0; border-top: 0; }
+  .A .hud { position: absolute; left: 110px; right: 110px; top: 64px; display: flex; justify-content: space-between; align-items: baseline; font-family: 'Share Tech Mono', monospace; color: rgba(160,230,255,.75); font-size: 20px; letter-spacing: .18em; }
+  .A .hud .time { font-family: Orbitron; font-size: 54px; color: #fff; letter-spacing: .08em; text-shadow: 0 0 24px rgba(120,220,255,.6); }
+  .A .ringwrap { position: absolute; left: 50%; top: 470px; perspective: 1900px; transform-style: preserve-3d; }
+  .A .ring { transform-style: preserve-3d; transition: transform .85s cubic-bezier(.2,.9,.2,1); }
+  .A .card { position: absolute; width: 440px; height: 248px; left: -220px; top: -124px; backface-visibility: hidden; transition: transform .85s cubic-bezier(.2,.9,.2,1), opacity .6s; }
+  .A .card .in { position: absolute; inset: 0; border-radius: 18px; display: grid; place-items: center; font-size: 62px; overflow: hidden;
+    background: linear-gradient(140deg, color-mix(in srgb, var(--c) 28%, transparent), rgba(6,10,22,.85) 60%); border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent); transition: box-shadow .5s, transform .5s; }
+  .A .card .in::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px); }
+  .A .card.on .in { box-shadow: 0 0 70px color-mix(in srgb, var(--c) 70%, transparent), inset 0 0 40px color-mix(in srgb, var(--c) 30%, transparent); }
+  .A .card.on .in::after { content: ''; position: absolute; top: -50%; bottom: -50%; width: 40%; left: -60%; transform: rotate(18deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); animation: sweep 2.6s infinite; }
+  @keyframes sweep { 0% { left: -60%; } 60%, 100% { left: 130%; } }
+  .A .card .tag { position: absolute; left: 0; top: -34px; font-family: 'Share Tech Mono'; font-size: 16px; letter-spacing: .25em; color: color-mix(in srgb, var(--c) 80%, #fff); opacity: 0; transition: opacity .4s; }
+  .A .card.on .tag { opacity: 1; }
+  .A .floor { position: absolute; left: -620px; top: 150px; width: 1240px; height: 160px; border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%); filter: blur(10px); transition: background 1s; transform: rotateX(75deg); }
+  .A .title { position: absolute; left: 0; right: 0; top: 700px; text-align: center; }
+  .A .title h1 { font-family: Orbitron; font-weight: 800; font-size: 84px; letter-spacing: .22em; text-shadow: 0 0 30px color-mix(in srgb, var(--c) 80%, transparent); }
+  .A .title h1.in { animation: rise .55s cubic-bezier(.2,.9,.2,1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); letter-spacing: .5em; filter: blur(6px); } }
+  .A .title p { margin-top: 10px; font-family: 'Share Tech Mono'; font-size: 20px; letter-spacing: .35em; color: rgba(170,235,255,.8); }
+  .A .title p kbd { border: 1px solid currentColor; padding: 2px 10px; border-radius: 6px; }
+  .A .chips { position: absolute; left: 0; right: 0; top: 900px; display: flex; justify-content: center; gap: 22px; }
+  .A .chip { display: flex; align-items: center; gap: 12px; padding: 14px 26px; font-family: 'Share Tech Mono'; font-size: 20px; letter-spacing: .2em; color: rgba(170,235,255,.85);
+    border: 1.5px solid rgba(120,220,255,.35); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); background: rgba(10,30,50,.4); transition: all .3s; }
+  .A .chip i { width: 24px; height: 24px; }
+  .A .chip.ps5 { color: #6fb4ff; border-color: rgba(0,112,209,.7); }
+  .A .chip.on { background: #7fe3ff; color: #02121c; border-color: #7fe3ff; box-shadow: 0 0 40px rgba(127,227,255,.6); transform: translateY(-6px); }
+  .A .chip.ps5.on { background: #0a84ff; color: #fff; box-shadow: 0 0 50px rgba(10,132,255,.8); }
+  .A .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .A .warp { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font-family: Orbitron; font-size: 30px; letter-spacing: .6em; opacity: 0; }
+  .A.launch .card.on .in { animation: fly .9s cubic-bezier(.6,0,.4,1) forwards; }
+  .A.launch .flash { animation: flash 1.1s ease-out; }
+  .A.launch .warp { animation: warpTxt 1.6s ease; }
+  .A.launch .title, .A.launch .chips { opacity: 0; transition: opacity .3s; }
+  @keyframes fly { to { transform: scale(3.2); opacity: 0; filter: blur(8px); } }
+  @keyframes flash { 0%, 40% { opacity: 0; } 55% { opacity: .85; } 100% { opacity: 0; } }
+  @keyframes warpTxt { 0%, 30% { opacity: 0; } 50%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* ============ B — NEON GRID ============ */
+  .B { background: #07010f; font-family: 'Share Tech Mono', monospace; }
+  .B .tube { position: absolute; inset: 0; }
+  .B canvas { position: absolute; inset: 0; }
+  .B .top { position: absolute; left: 110px; right: 110px; top: 60px; display: flex; justify-content: space-between; font-size: 24px; color: #d6b8ff; letter-spacing: .06em; }
+  .B .top .cur { animation: blink 1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } }
+  .B .top .time { font-family: Orbitron; font-size: 26px; color: #fff; letter-spacing: .2em; }
+  .B .menu { position: absolute; left: 110px; top: 190px; list-style: none; }
+  .B .menu li { display: flex; align-items: baseline; gap: 22px; height: 62px; font-size: 30px; color: rgba(214,184,255,.55); text-shadow: 0 2px 6px #000; transition: all .35s cubic-bezier(.2,.9,.2,1); white-space: nowrap; }
+  .B .menu li .n { width: 44px; font-size: 18px; }
+  .B .menu li .tag { font-size: 14px; padding: 2px 8px; border: 1px solid currentColor; opacity: .6; }
+  .B .menu li.on { height: 104px; font-size: 64px; font-family: Rajdhani; font-weight: 700; color: var(--c); text-shadow: 0 0 18px var(--c), 0 0 48px var(--c); transform: translateX(26px); letter-spacing: .04em; }
+  .B .menu li.on .n { color: #fff; text-shadow: none; } .B .menu li.on .n::before { content: '▶ '; }
+  .B .menu li.sep { height: 30px; border-bottom: 1px dashed rgba(214,184,255,.25); margin-bottom: 18px; }
+  .B .hero { position: absolute; left: 980px; top: 120px; width: 820px; text-align: center; }
+  .B .logo { height: 170px; display: grid; place-items: center; font-size: 110px; animation: bob 4s ease-in-out infinite; filter: drop-shadow(-4px 0 0 rgba(255,0,90,.7)) drop-shadow(4px 0 0 rgba(0,240,255,.7)); }
+  .B .logo i.sys { width: 140px; height: 140px; color: var(--c); filter: drop-shadow(0 0 20px var(--c)); }
+  @keyframes bob { 50% { transform: translateY(-14px); } }
+  .B .logo.glitch { animation: bob 4s ease-in-out infinite, glitch .35s steps(2) 1; }
+  @keyframes glitch { 0% { clip-path: inset(10% 0 60% 0); transform: translateX(-20px); } 33% { clip-path: inset(50% 0 20% 0); transform: translateX(16px); } 66% { clip-path: inset(30% 0 40% 0); transform: translateX(-8px); } 100% { clip-path: inset(0); } }
+  .B .hero h1 { margin-top: 10px; font-size: 30px; letter-spacing: .5em; color: #fff; }
+  .B .panel { display: inline-block; margin-top: 18px; padding: 18px 34px 20px; background: rgba(7,1,15,.78); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 0 30px color-mix(in srgb, var(--c) 25%, transparent); }
+  .B .meta { margin-top: 12px; font-size: 18px; letter-spacing: .2em; color: rgba(214,184,255,.8); line-height: 1.9; text-align: left; }
+  .B .meta b { color: var(--c); font-weight: 400; }
+  .B .scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px); mix-blend-mode: multiply; }
+  .B .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.75)); animation: flick 6s infinite; }
+  @keyframes flick { 0%, 96%, 100% { opacity: 1; } 97% { opacity: .85; } 98% { opacity: 1; } 99% { opacity: .9; } }
+  .B.off .tube { animation: off 1.5s cubic-bezier(.7,0,.3,1) forwards; }
+  .B.wake .tube { animation: off .7s cubic-bezier(.2,0,.3,1) reverse; }
+  @keyframes off { 0% { transform: none; filter: none; } 25% { filter: brightness(2.5) saturate(0); } 45% { transform: scaleY(.004); filter: brightness(6); } 70% { transform: scale(0, .004); filter: brightness(6); } 100% { transform: scale(0, .004); } }
+
+  /* ============ C — LIQUID GLASS ============ */
+  .C { background: #07070d; font-family: Inter, sans-serif; }
+  .C .mesh i { position: absolute; width: 1000px; height: 1000px; border-radius: 50%; filter: blur(150px); opacity: .6; mix-blend-mode: screen; transition: background-color 1.2s ease; }
+  .C .b1 { left: -150px; top: -300px; background: #ff1f3d; animation: d1 22s ease-in-out infinite alternate; }
+  .C .b2 { right: -250px; top: -200px; background: #6a2cff; animation: d2 26s ease-in-out infinite alternate; }
+  .C .b3 { left: 500px; bottom: -600px; background: #00b8ff; animation: d1 30s ease-in-out infinite alternate-reverse; opacity: .45; }
+  .C .b4 { right: 200px; bottom: -500px; background: #ff2fa0; animation: d2 24s ease-in-out infinite alternate-reverse; opacity: .35; }
+  @keyframes d1 { to { transform: translate(380px, 200px) scale(1.2); } } @keyframes d2 { to { transform: translate(-420px, 260px) scale(.85); } }
+  .C .grain { position: absolute; inset: 0; opacity: .06; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .C .scene { position: absolute; inset: 0; transition: transform 1.1s cubic-bezier(.2,.9,.2,1); transform-style: preserve-3d; }
+  .C .top { position: absolute; left: 0; right: 0; top: 90px; text-align: center; }
+  .C .greet { font-size: 22px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+  .C .time { font-size: 230px; font-weight: 100; letter-spacing: -.02em; line-height: 1; margin-top: 6px; }
+  .C .date { font-size: 26px; font-weight: 300; color: rgba(255,255,255,.75); margin-top: 8px; }
+  .glass { background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 30px 60px rgba(0,0,0,.35); }
+  .C .widgets { position: absolute; left: 0; right: 0; top: 540px; display: flex; justify-content: center; gap: 30px; }
+  .C .w { position: relative; height: 150px; border-radius: 34px; padding: 0 36px; display: flex; align-items: center; gap: 24px; overflow: hidden; transition: transform .45s cubic-bezier(.2,.9,.2,1), box-shadow .45s, border-color .45s; }
+  .C .w .orb { width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; padding: 22px; }
+  .C .w.ps5 { width: 560px; } .C .w.ps5 .orb { background: linear-gradient(140deg, #0a84ff, #003b8e); box-shadow: 0 0 40px rgba(10,132,255,.6); }
+  .C .w.wifi { width: 470px; } .C .w.wifi .orb { background: linear-gradient(140deg, #38e8c6, #0b8f7a); }
+  .C .w h3 { font-size: 30px; font-weight: 700; } .C .w p { font-size: 20px; color: rgba(255,255,255,.7); margin-top: 4px; }
+  .C .w .go { margin-left: auto; width: 34px; height: 34px; opacity: .6; }
+  .C .w.on { transform: translateY(-10px) scale(1.05); border-color: rgba(255,255,255,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 30px 80px rgba(0,0,0,.4), 0 0 60px var(--g); }
+  .C .w.on::after, .C .it.on .ic::after { content: ''; position: absolute; top: -60%; bottom: -60%; width: 30%; left: -50%; transform: rotate(20deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); animation: sweep 2.8s ease-in-out infinite; }
+  .C .dockwrap { position: absolute; left: 0; right: 0; bottom: 70px; display: flex; justify-content: center; }
+  .C .dock { display: flex; align-items: flex-end; gap: 6px; padding: 18px 22px; border-radius: 46px; height: 164px; }
+  .C .it { position: relative; width: 136px; height: 128px; display: flex; justify-content: center; align-items: flex-end; transition: width .45s cubic-bezier(.2,.9,.2,1); }
+  .C .it.sep { width: 2px !important; height: 96px; margin: 0 14px 16px; background: rgba(255,255,255,.25); }
+  .C .ic { position: relative; width: 128px; height: 128px; border-radius: 34px; overflow: hidden; display: grid; place-items: center; transform-origin: 50% 100%; transition: transform .45s cubic-bezier(.2,.9,.2,1); -webkit-box-reflect: below 8px linear-gradient(transparent 62%, rgba(255,255,255,.18)); box-shadow: 0 14px 30px rgba(0,0,0,.4); }
+  .C .ic > * { width: 58%; height: 58%; }
+  .C .ic.yt { background: linear-gradient(150deg, #ff5a6a, #d10022); } .C .ic.prime { background: linear-gradient(150deg, #36b5ff, #0057c2); font: 700 34px Inter; letter-spacing: -.03em; }
+  .C .ic.nf { background: #111; color: #e50914; font: 400 104px 'Bebas Neue'; } .C .ic.sp { background: linear-gradient(150deg, #35e57a, #12963f); }
+  .C .ic.hs { background: linear-gradient(150deg, #5b8cff, #1d2aa0); } .C .ic.sys { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); }
+  .C .ic.prime > *, .C .ic.nf > * { width: auto; height: auto; }
+  .C .it .lbl { position: absolute; bottom: 228px; left: 50%; transform: translateX(-50%) translateY(10px); padding: 10px 22px; border-radius: 999px; font-size: 22px; font-weight: 500; white-space: nowrap; opacity: 0; transition: all .35s; }
+  .C .it.on .lbl { opacity: 1; transform: translateX(-50%); }
+  .C .zoom { position: absolute; display: none; z-index: 5; display: grid; place-items: center; opacity: 0; pointer-events: none; font-size: 120px; }
+  .C .zoom.go { transition: left .65s cubic-bezier(.7,0,.2,1), top .65s cubic-bezier(.7,0,.2,1), width .65s cubic-bezier(.7,0,.2,1), height .65s cubic-bezier(.7,0,.2,1), border-radius .65s, opacity .4s; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar"><button id="prev">◀</button><span id="label"></span><button id="next">▶</button><span class="hint">arrows = remote · Enter = open · [ ] or 1-3 = design · i = TV notes</span></div>
+<div id="notes"></div>
+<script>
+const W = 1920, H = 1080;
+const stage = document.getElementById('stage');
+const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
+const hex = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+
+const APPS = [
+  { id: 'yt', name: 'YouTube', kind: 'Video', color: '#ff1f3d' },
+  { id: 'prime', name: 'Prime Video', kind: 'Movies & TV', color: '#1aa3ff' },
+  { id: 'nf', name: 'Netflix', kind: 'Movies & TV', color: '#e50914' },
+  { id: 'sp', name: 'Spotify', kind: 'Music', color: '#1ed760' },
+  { id: 'hs', name: 'JioHotstar', kind: 'Sports & TV', color: '#5b8cff' },
+];
+const ICON = {
+  grid: '<svg viewBox="0 0 24 24"><path d="M4,4h7v7h-7z M13,4h7v7h-7z M4,13h7v7h-7z M13,13h7v7h-7z"/></svg>',
+  pad: '<svg viewBox="0 0 24 24"><path d="M21.58,16.09l-1.09,-7.66C20.21,6.46 18.52,5 16.53,5H7.47C5.48,5 3.79,6.46 3.51,8.43l-1.09,7.66C2.2,17.63 3.39,19 4.94,19c0.68,0 1.32,-0.27 1.8,-0.75L9,16h6l2.25,2.25c0.48,0.48 1.13,0.75 1.8,0.75C20.61,19 21.8,17.63 21.58,16.09zM11,11H9v2H8v-2H6v-1h2V8h1v2h2V11zM15,10c-0.55,0 -1,-0.45 -1,-1s0.45,-1 1,-1 1,0.45 1,1S15.55,10 15,10zM17,13c-0.55,0 -1,-0.45 -1,-1s0.45,-1 1,-1 1,0.45 1,1S17.55,13 17,13z"/></svg>',
+  wifi: '<svg viewBox="0 0 24 24"><path d="M1,9l2,2c4.97,-4.97 13.03,-4.97 18,0l2,-2C16.93,2.93 7.08,2.93 1,9zM9,17l3,3 3,-3c-1.65,-1.66 -4.34,-1.66 -6,0zM5,13l2,2c2.76,-2.76 7.24,-2.76 10,0l2,-2C15.14,9.14 8.87,9.14 5,13z"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6 3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>',
+  waves: '<svg viewBox="0 0 24 24"><path d="M5 9.5c4.5-1.4 9.6-1 13.5 1.2M6 13c3.7-1.1 7.8-.7 11 1M7 16.3c2.9-.8 6-.5 8.5.9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  chev: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
+};
+const mark = (a) => ({
+  yt: '<span class="wm yt"><i></i>YouTube</span>',
+  prime: '<span class="wm prime">prime <b>video</b></span>',
+  nf: '<span class="wm nf">NETFLIX</span>',
+  sp: '<span class="wm sp"><i></i>Spotify</span>',
+  hs: '<span class="wm hs">Jio<b>Hotstar</b></span>',
+  ps5: '<span class="wm ps">PS5</span>',
+}[a.id]);
+
+function now() {
+  const d = new Date(), h = d.getHours();
+  return {
+    hm: `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`,
+    date: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
+    greet: h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 22 ? 'Good evening' : 'Good night',
+  };
+}
+function tick(root) {
+  const t = now();
+  root.querySelectorAll('[data-time]').forEach(e => e.textContent = t.hm);
+  root.querySelectorAll('[data-date]').forEach(e => e.textContent = e.dataset.date === 'up' ? t.date.toUpperCase() : t.date);
+  root.querySelectorAll('[data-greet]').forEach(e => e.textContent = t.greet);
+}
+
+/* ---------------- A — HOLO RING ---------------- */
+const A = {
+  name: 'Holo Ring',
+  notes: `<h3>A — Holo Ring</h3><p>Sci-fi HUD. The apps orbit on a 3D ring and the focused one comes to the front over a starfield.</p>
+    <p class="cost">TV cost: medium</p><ul>
+    <li>Ring = 5 views using rotationY + cameraDistance, all hardware-accelerated. Cheap.</li>
+    <li>Starfield = one Canvas view, about 150 dots at 30 fps. It pauses after 10 s idle and when an app is open.</li>
+    <li>The shimmer only runs on the focused card. Far cards fade instead of blurring (blur is too costly on this GPU).</li>
+    <li>Needs 2 bundled fonts (Orbitron, Share Tech Mono), about 120 KB.</li></ul>`,
+  mount(root) {
+    root.innerHTML = `<canvas width="${W}" height="${H}"></canvas><div class="tints"></div>
+      <div class="frame"><b class="tl"></b><b class="tr"></b><b class="bl"></b><b class="br"></b></div>
+      <div class="hud"><span>LITE//HOME · SYS ONLINE</span><span class="time" data-time></span><span data-date="up"></span></div>
+      <div class="ringwrap"><div class="floor"></div><div class="ring"></div></div>
+      <div class="title"><h1></h1><p>▸ PRESS <kbd>OK</kbd> TO LAUNCH ◂</p></div>
+      <div class="chips"></div><div class="warp"></div><div class="flash"></div>`;
+    const n = APPS.length, step = 30, R = 1100;
+    const ring = root.querySelector('.ring'), tints = root.querySelector('.tints');
+    const cards = APPS.map((a, i) => {
+      const c = el(`<div class="card" style="--c:${a.color}"><span class="tag">0${i + 1} // ${a.kind.toUpperCase()}</span><div class="in">${mark(a)}</div></div>`);
+      ring.appendChild(c); return c;
+    });
+    const chipDefs = [['all', ICON.grid, 'ALL APPS'], ['ps5', ICON.pad, 'PS5 · HDMI 3'], ['wifi', ICON.wifi, 'WI-FI · ONLINE'], ['settings', ICON.gear, 'SETTINGS']];
+    const chips = chipDefs.map(([k, ic, t]) => { const c = el(`<div class="chip ${k}"><i>${ic}</i>${t}</div>`); root.querySelector('.chips').appendChild(c); return c; });
+    let idx = 0, zone = 'ring', chip = 1, busy = false;
+    const h1 = root.querySelector('h1');
+
+    function tint(color) {
+      const t = el(`<div class="tint" style="opacity:0;background:radial-gradient(ellipse at 50% 42%, ${color}55, transparent 62%)"></div>`);
+      tints.appendChild(t); requestAnimationFrame(() => t.style.opacity = 1);
+      [...tints.children].slice(0, -1).forEach(o => { o.style.opacity = 0; setTimeout(() => o.remove(), 1200); });
+    }
+    function render() {
+      ring.style.transform = `translateZ(-${R}px)`;
+      cards.forEach((c, i) => {
+        let d = ((i - idx) % n + n) % n; if (d > n / 2) d -= n;
+        const on = zone === 'ring' && i === idx;
+        c.style.transform = `rotateY(${d * step}deg) translateZ(${R}px) scale(${d === 0 ? 1.08 : .86})`;
+        c.classList.toggle('on', on); c.style.opacity = d === 0 ? 1 : Math.abs(d) === 1 ? .55 : .22;
+      });
+      chips.forEach((c, i) => c.classList.toggle('on', zone === 'chips' && i === chip));
+      const label = zone === 'ring' ? APPS[idx].name : ['ALL APPS', 'PLAYSTATION 5', 'WI-FI', 'SETTINGS'][chip];
+      const color = zone === 'ring' ? APPS[idx].color : chip === 1 ? '#0a84ff' : '#38c8ff';
+      if (h1.textContent !== label.toUpperCase()) { h1.textContent = label.toUpperCase(); h1.classList.remove('in'); void h1.offsetWidth; h1.classList.add('in'); }
+      root.style.setProperty('--c', color); tint(color);
+    }
+
+    const ctx = root.querySelector('canvas').getContext('2d');
+    const stars = Array.from({ length: 450 }, () => ({ x: (Math.random() - .5) * W * 2, y: (Math.random() - .5) * H * 2, z: Math.random() * W }));
+    let speed = 1.6, target = 1.6, raf;
+    (function frame() {
+      speed += (target - speed) * .05;
+      ctx.fillStyle = `rgba(2,4,11,${speed > 8 ? .22 : .6})`; ctx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        s.z -= speed;
+        if (s.z < 1) { s.z = W; s.x = (Math.random() - .5) * W * 2; s.y = (Math.random() - .5) * H * 2; }
+        const k = 500 / s.z, px = s.x * k + W / 2, py = s.y * k + H / 2.3, r = Math.max(.5, (1 - s.z / W) * 2.8);
+        ctx.fillStyle = `rgba(190,230,255,${Math.min(1, 1.2 - s.z / W)})`; ctx.fillRect(px, py, r, r);
+      }
+      raf = requestAnimationFrame(frame);
+    })();
+    render(); tick(root);
+    return {
+      key(k) {
+        if (busy) return;
+        if (zone === 'ring') {
+          if (k === 'ArrowRight') idx = (idx + 1) % n;
+          if (k === 'ArrowLeft') idx = (idx - 1 + n) % n;
+          if (k === 'ArrowDown') zone = 'chips';
+        } else {
+          if (k === 'ArrowRight') chip = Math.min(chips.length - 1, chip + 1);
+          if (k === 'ArrowLeft') chip = Math.max(0, chip - 1);
+          if (k === 'ArrowUp') zone = 'ring';
+        }
+        if (k === 'Enter') {
+          busy = true; target = 70;
+          root.querySelector('.warp').textContent = `ENGAGING ${h1.textContent}`;
+          root.classList.add('launch');
+          setTimeout(() => { target = 1.6; root.classList.remove('launch'); busy = false; }, 1700);
+        }
+        render();
+      },
+      unmount() { cancelAnimationFrame(raf); },
+    };
+  },
+};
+
+/* ---------------- B — NEON GRID ---------------- */
+const B = {
+  name: 'Neon Grid',
+  notes: `<h3>B — Neon Grid</h3><p>Synthwave terminal. The apps are a command list, with a neon sun and an endless grid in the focused app's colour.</p>
+    <p class="cost">TV cost: low to medium</p><ul>
+    <li>Grid, sun and stars are drawn on one Canvas view, about 50 lines per frame at 30 fps. The colour blend is free. It pauses after 15 s idle.</li>
+    <li>The neon glow is drawn once as a blurred bitmap, not blurred again on every frame.</li>
+    <li>Text decode and typing = TextView updates. Scanlines = one static tiled bitmap.</li>
+    <li>CRT power-off launch = 2 scale animations on the root view. Cheap.</li>
+    <li>Needs bundled Share Tech Mono + Rajdhani fonts, about 90 KB.</li></ul>`,
+  mount(root) {
+    const items = [...APPS.map(a => ({ ...a, tag: 'APP' })), { sep: true },
+      { id: 'ps5', name: 'PS5', kind: 'HDMI 3 · CONSOLE · READY', color: '#0a84ff', tag: 'HDMI', icon: ICON.pad },
+      { id: 'all', name: 'All apps', kind: 'INDEX · 14 APPS', color: '#c9a8ff', tag: 'SYS', icon: ICON.grid },
+      { id: 'wifi', name: 'Wi-Fi', kind: 'ONLINE · HOME-5G', color: '#38e8c6', tag: 'NET', icon: ICON.wifi },
+      { id: 'settings', name: 'Settings', kind: 'CONFIG', color: '#c9a8ff', tag: 'SYS', icon: ICON.gear }];
+    root.innerHTML = `<div class="tube"><canvas width="${W}" height="${H}"></canvas>
+      <div class="top"><span>lite@tv:~$ <span class="cmd"></span><span class="cur">█</span></span><span class="time" data-time></span></div>
+      <ul class="menu"></ul>
+      <div class="hero"><div class="logo"></div><div class="panel"><h1></h1><div class="meta"></div></div></div>
+      <div class="scan"></div><div class="vig"></div></div>`;
+    const menu = root.querySelector('.menu');
+    let num = 0;
+    const lis = items.map(it => {
+      const li = el(it.sep ? '<li class="sep"></li>' : `<li style="--c:${it.color}"><span class="n">${String(++num).padStart(2, '0')}</span><span>${it.name.toUpperCase()}</span><span class="tag">${it.tag}</span></li>`);
+      menu.appendChild(li); return li;
+    });
+    const focusable = items.map((it, i) => it.sep ? -1 : i).filter(i => i >= 0);
+    let f = 0, busy = false;
+    const logo = root.querySelector('.logo'), h1 = root.querySelector('h1'), meta = root.querySelector('.meta'), cmd = root.querySelector('.cmd');
+
+    function decode(e, text) {
+      const chars = '!<>-_\\/[]{}=+*^?#░▒▓01'; let fr = 0; const total = 16;
+      clearInterval(e._t);
+      e._t = setInterval(() => {
+        e.textContent = [...text].map((ch, i) => (i < fr / total * text.length || ch === ' ') ? ch : chars[Math.random() * chars.length | 0]).join('');
+        if (++fr > total) { clearInterval(e._t); e.textContent = text; }
+      }, 30);
+    }
+    function type(text) {
+      clearInterval(cmd._t); let i = 0; cmd.textContent = '';
+      cmd._t = setInterval(() => { cmd.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(cmd._t); }, 22);
+    }
+    let col = hex(APPS[0].color), tgt = col.slice();
+    function render() {
+      const it = items[focusable[f]];
+      lis.forEach((li, i) => li.classList.toggle('on', i === focusable[f]));
+      root.style.setProperty('--c', it.color);
+      logo.innerHTML = it.icon ? `<i class="sys">${it.icon}</i>` : mark(it);
+      logo.classList.remove('glitch'); void logo.offsetWidth; logo.classList.add('glitch');
+      decode(h1, it.name.toUpperCase());
+      meta.innerHTML = `TYPE <b>${it.kind.toUpperCase()}</b><br>SIGNAL <b>██████████</b> 100%<br>STATUS <b>READY</b> · OK TO ${it.tag === 'HDMI' ? 'SWITCH' : 'OPEN'}`;
+      type(`${it.tag === 'HDMI' ? 'switch' : 'open'} ${it.id} --tv`);
+      tgt = hex(it.color);
+    }
+
+    const ctx = root.querySelector('canvas').getContext('2d');
+    const hz = 640, vx = 1390;
+    const starsB = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: Math.random() * (hz - 40), p: Math.random() * 6 }));
+    let t = 0, raf;
+    (function frame() {
+      t++;
+      col = col.map((v, i) => v + (tgt[i] - v) * .05);
+      const c = `rgb(${col.map(v => v | 0)})`, ca = (a) => `rgba(${col.map(v => v | 0)},${a})`;
+      const sky = ctx.createLinearGradient(0, 0, 0, hz);
+      sky.addColorStop(0, '#05010d'); sky.addColorStop(.7, '#140326'); sky.addColorStop(1, ca(.55));
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hz);
+      for (const s of starsB) { ctx.fillStyle = `rgba(255,230,255,${.35 + .35 * Math.sin(t / 30 + s.p)})`; ctx.fillRect(s.x, s.y, 2, 2); }
+      ctx.save(); ctx.beginPath(); ctx.arc(vx, hz - 30, 250, 0, Math.PI * 2); ctx.clip();
+      const sun = ctx.createLinearGradient(0, hz - 280, 0, hz + 220);
+      sun.addColorStop(0, '#fff6c8'); sun.addColorStop(.45, c); sun.addColorStop(1, '#ff1f8f');
+      ctx.fillStyle = sun; ctx.fillRect(vx - 260, hz - 290, 520, 520);
+      ctx.fillStyle = '#140326';
+      for (let k = 0; k < 7; k++) { const y = hz - 120 + k * 26 + ((t * .4) % 26); ctx.fillRect(vx - 260, y, 520, 4 + k * 1.6); }
+      ctx.restore();
+      ctx.fillStyle = '#0c0118';
+      ctx.beginPath(); ctx.moveTo(0, hz);
+      [[0, 540], [180, 600], [320, 520], [520, 610], [700, 560], [860, 620], [1000, hz]].forEach(([x, y]) => ctx.lineTo(x, y));
+      ctx.lineTo(1000, hz); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(1700, hz);
+      [[1760, 590], [1850, 610], [1920, 560], [1920, hz]].forEach(([x, y]) => ctx.lineTo(x, y)); ctx.fill();
+      const fl = ctx.createLinearGradient(0, hz, 0, H); fl.addColorStop(0, '#12022a'); fl.addColorStop(1, '#030008');
+      ctx.fillStyle = fl; ctx.fillRect(0, hz, W, H - hz);
+      ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 14; ctx.lineWidth = 2;
+      for (let i = -26; i <= 26; i++) { ctx.globalAlpha = .75; ctx.beginPath(); ctx.moveTo(vx + i * 18, hz); ctx.lineTo(vx + i * 230, H); ctx.stroke(); }
+      const off = (t * .012) % 1;
+      for (let j = 0; j < 16; j++) { const p = (j + off) / 16, y = hz + (H - hz) * p * p; ctx.globalAlpha = Math.min(1, p * 2.2); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      raf = requestAnimationFrame(frame);
+    })();
+    render(); tick(root);
+    return {
+      key(k) {
+        if (busy) return;
+        if (k === 'ArrowDown') f = Math.min(focusable.length - 1, f + 1);
+        if (k === 'ArrowUp') f = Math.max(0, f - 1);
+        if (k === 'Enter') {
+          busy = true; root.classList.add('off');
+          setTimeout(() => { root.classList.remove('off'); root.classList.add('wake'); }, 1700);
+          setTimeout(() => { root.classList.remove('wake'); busy = false; }, 2400);
+          return;
+        }
+        if (k.startsWith('Arrow')) render();
+      },
+      unmount() { cancelAnimationFrame(raf); },
+    };
+  },
+};
+
+/* ---------------- C — LIQUID GLASS ---------------- */
+const C = {
+  name: 'Liquid Glass',
+  notes: `<h3>C — Liquid Glass</h3><p>Spatial and calm. A huge thin clock over drifting colour, glass widgets, and a magnifying dock.</p>
+    <p class="cost">TV cost: low</p><ul>
+    <li>Android 10 has no live blur, so the glass is faked. The panels are translucent over colour blobs that are pre-blurred, drawn once into small bitmaps and scaled up. It looks almost identical because the blobs are soft already.</li>
+    <li>Blob drift = slow translation of 4 bitmap views. Dock magnification and tilt = scale/rotation animations. Cheap.</li>
+    <li>Icon reflections = one flipped bitmap per icon, drawn when the dock is built.</li>
+    <li>The zoom-into-app launch is a shared-element-style scale of one view.</li>
+    <li>Closest to the current code. Inter Thin font, about 70 KB.</li></ul>`,
+  mount(root) {
+    const dockItems = [
+      ...APPS.map(a => ({ ...a, ic: { yt: ICON.play, prime: '<span>prime</span>', nf: '<span>N</span>', sp: ICON.waves, hs: ICON.star }[a.id] })),
+      { sep: true },
+      { id: 'all', name: 'All apps', color: '#b9c3d6', ic: ICON.grid, sys: true },
+      { id: 'settings', name: 'Settings', color: '#b9c3d6', ic: ICON.gear, sys: true }];
+    const widgets = [
+      { id: 'ps5', name: 'PlayStation 5', sub: 'HDMI 3 · Ready to play', color: '#0a84ff', ic: ICON.pad },
+      { id: 'wifi', name: 'Wi-Fi', sub: 'Connected · Home-5G', color: '#38e8c6', ic: ICON.wifi }];
+    root.innerHTML = `<div class="mesh"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div><div class="grain"></div>
+      <div class="scene"><div class="top"><div class="greet" data-greet></div><div class="time" data-time></div><div class="date" data-date></div></div>
+      <div class="widgets"></div><div class="dockwrap"><div class="dock glass"></div></div></div><div class="zoom"></div>`;
+    const dock = root.querySelector('.dock'), wrap = root.querySelector('.widgets'), scene = root.querySelector('.scene'), b1 = root.querySelector('.b1');
+    const its = dockItems.map(d => {
+      const e = el(d.sep ? '<div class="it sep"></div>' : `<div class="it"><div class="lbl glass">${d.name}</div><div class="ic ${d.sys ? 'sys' : d.id}">${d.ic}</div></div>`);
+      dock.appendChild(e); return e;
+    });
+    const ws = widgets.map(w => {
+      const e = el(`<div class="w glass ${w.id}" style="--g:${w.color}88"><div class="orb">${w.ic}</div><div><h3>${w.name}</h3><p>${w.sub}</p></div><div class="go">${ICON.chev}</div></div>`);
+      wrap.appendChild(e); return e;
+    });
+    const dockIdx = dockItems.map((d, i) => d.sep ? -1 : i).filter(i => i >= 0);
+    let zone = 'dock', f = 0, wf = 0, busy = false;
+    function render() {
+      const fi = dockIdx[f];
+      its.forEach((e, i) => {
+        if (dockItems[i].sep) return;
+        const d = zone === 'dock' ? Math.abs(dockIdx.indexOf(i) - f) : 9;
+        const s = d === 0 ? 1.42 : d === 1 ? 1.15 : 1, ty = d === 0 ? -30 : d === 1 ? -8 : 0;
+        e.style.width = `${136 * s}px`;
+        e.querySelector('.ic').style.transform = `translateY(${ty}px) scale(${s})`;
+        e.classList.toggle('on', zone === 'dock' && i === fi);
+      });
+      ws.forEach((e, i) => e.classList.toggle('on', zone === 'widgets' && i === wf));
+      const color = zone === 'dock' ? dockItems[fi].color : widgets[wf].color;
+      b1.style.backgroundColor = color;
+      const tilt = zone === 'dock' ? (f - (dockIdx.length - 1) / 2) * .9 : (wf - .5) * 2;
+      scene.style.transform = `perspective(2200px) rotateY(${tilt}deg) rotateX(${zone === 'widgets' ? 1.5 : -1}deg)`;
+    }
+    function launch(target, bg, content) {
+      busy = true;
+      const z = root.querySelector('.zoom'), sr = stage.getBoundingClientRect(), r = target.getBoundingClientRect(), k = sr.width / W;
+      Object.assign(z.style, { display: 'grid', left: `${(r.left - sr.left) / k}px`, top: `${(r.top - sr.top) / k}px`, width: `${r.width / k}px`, height: `${r.height / k}px`, borderRadius: '34px', background: bg, opacity: 1 });
+      z.innerHTML = content; z.classList.remove('go'); void z.offsetWidth; z.classList.add('go');
+      Object.assign(z.style, { left: '0px', top: '0px', width: `${W}px`, height: `${H}px`, borderRadius: '0px' });
+      setTimeout(() => { z.style.opacity = 0; }, 1300);
+      setTimeout(() => { z.classList.remove('go'); z.style.display = 'none'; busy = false; }, 1750);
+    }
+    render(); tick(root);
+    return {
+      key(k) {
+        if (busy) return;
+        if (zone === 'dock') {
+          if (k === 'ArrowRight') f = Math.min(dockIdx.length - 1, f + 1);
+          if (k === 'ArrowLeft') f = Math.max(0, f - 1);
+          if (k === 'ArrowUp') zone = 'widgets';
+        } else {
+          if (k === 'ArrowRight') wf = Math.min(ws.length - 1, wf + 1);
+          if (k === 'ArrowLeft') wf = Math.max(0, wf - 1);
+          if (k === 'ArrowDown') zone = 'dock';
+        }
+        if (k === 'Enter') {
+          if (zone === 'dock') {
+            const d = dockItems[dockIdx[f]], ic = its[dockIdx[f]].querySelector('.ic');
+            launch(ic, getComputedStyle(ic).background, d.sys ? '' : `<div style="font-size:140px">${mark(d)}</div>`);
+          } else {
+            launch(ws[wf], `linear-gradient(140deg, ${widgets[wf].color}, #001a40)`, `<div style="font:800 120px Orbitron;letter-spacing:.1em">${widgets[wf].id === 'ps5' ? 'PS5' : ''}</div>`);
+          }
+          return;
+        }
+        render();
+      },
+      unmount() {},
+    };
+  },
+};
+
+/* ---------------- switcher ---------------- */
+const VARIANTS = { A, B, C }, KEYS = Object.keys(VARIANTS);
+let cur = new URLSearchParams(location.search).get('variant')?.toUpperCase();
+if (!VARIANTS[cur]) cur = 'A';
+let live, root;
+function show(key) {
+  cur = key; live?.unmount(); root?.remove();
+  root = el(`<div class="variant ${key}"></div>`); stage.appendChild(root);
+  live = VARIANTS[key].mount(root);
+  document.getElementById('label').textContent = `${key} — ${VARIANTS[key].name}`;
+  document.getElementById('notes').innerHTML = VARIANTS[key].notes;
+  history.replaceState(null, '', `?variant=${key}`);
+}
+function cycle(d) { show(KEYS[(KEYS.indexOf(cur) + d + KEYS.length) % KEYS.length]); }
+function fit() { const s = Math.min(innerWidth / W, (innerHeight - 64) / H); stage.style.transform = `translate(-50%, -50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+document.getElementById('prev').onclick = () => cycle(-1);
+document.getElementById('next').onclick = () => cycle(1);
+addEventListener('keydown', (e) => {
+  if (e.key === '[') return cycle(-1);
+  if (e.key === ']') return cycle(1);
+  if (['1', '2', '3'].includes(e.key)) return show(KEYS[+e.key - 1]);
+  if (e.key.toLowerCase() === 'i') return document.getElementById('notes').classList.toggle('show');
+  if (e.key.startsWith('Arrow') || e.key === 'Enter') { e.preventDefault(); live.key(e.key); }
+});
+setInterval(() => root && tick(root), 10000);
+show(cur);
+</script>
+</body>
+</html>

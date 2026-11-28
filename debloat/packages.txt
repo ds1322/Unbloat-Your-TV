@@ -1,30 +1,34 @@
 # <batch> <package>   # reason          (debloat.sh <batch> disables; restore.sh re-enables)
-# batch home = step 4 only. 1 = Google extras, 2 = Skyworth/vendor, 3 = background services.
-# RSS figures are from reports/baseline.md.
+# home = old launcher (via `make make-default`). 1 = Google extras, 2 = Skyworth/vendor, 3 = services.
+# RAM figures measured on this TV, 2026-11-28. Choices confirmed by the owner.
+# Also uninstalled (user apps, reinstall from Play Store): com.sm.tvfiletansfer com.yablio.sendfilestotv org.localsend.localsend_app
 
-home com.google.android.tvlauncher                      # stock launcher, 286 MB
-home com.google.android.tvrecommendations               # its recommendation rows, 106 MB
+home com.google.android.tvlauncher                      # stock launcher, 286-348 MB
+home com.google.android.tvrecommendations               # its recommendation rows, 77-106 MB
 home com.google.android.leanbacklauncher.partnercustomizer
-home com.smartdevice.leanbacklauncher.customizer        # vendor rows for stock launcher, 39 MB
+home com.smartdevice.leanbacklauncher.customizer        # vendor rows for stock launcher, 32-39 MB
+home com.google.android.tungsten.setupwraith            # setup wizard: its RecoveryActivity HOME filter beats any 3rd-party launcher (white screen); factory reset re-enables
 
-1 com.google.android.apps.mediashell                    # Chromecast built-in, 84 MB
-1 com.google.android.videos                             # Play Movies + its TV input, 81 MB
+1 com.google.android.backdrop                           # Ambient screensaver, shows Glance ads
+1 com.google.android.videos                             # Google TV / Play Movies, 104 MB
+1 com.google.android.apps.mediashell                    # Chromecast built-in, 56-84 MB
+1 com.google.android.tv.remote.service                  # phone-as-remote, 32 MB
 1 com.google.android.play.games
-1 com.google.android.backdrop                           # Ambient screensaver (falls back to basic)
+1 com.google.android.marvin.talkback                    # screen reader
 1 com.google.android.feedback
 1 com.google.android.tv.bugreportsender
-1 com.google.android.marvin.talkback                    # screen reader
+1 com.google.android.syncadapters.calendar
 1 com.android.printspooler
 
 2 com.smartdevice.acr.recommendation                    # ACR: watches what is on screen
-2 com.smartdevice.recommendation                        # vendor content recs, 38 MB
-2 com.smartdevice.epopplayer                            # store demo player
+2 com.smartdevice.recommendation                        # vendor content recs, 34-38 MB
 2 fusion.android.tv.demo                                # store demo mode
+2 com.smartdevice.epopplayer                            # store demo player
 2 com.Smartdevice.emanual
 2 com.qjy.browser                                       # vendor browser
 2 com.smartdevice.duplebluetooth                        # dual Bluetooth audio
 2 com.tianci.localmedia                                 # USB media player
+2 com.liskovsoft.leankeyboard                           # second keyboard; Gboard is the active one
+2 com.android.deskclock                                 # clock/alarm app
 
 3 com.android.settings.intelligence                     # Settings search, 47 MB
-3 com.google.android.syncadapters.calendar
-3 com.google.android.tv.remote.service                  # phone-as-remote (Google TV app)

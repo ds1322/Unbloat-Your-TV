@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true">
+    <item android:state_activated="true">
         <shape android:shape="oval">
-            <solid android:color="@color/text" />
+            <gradient android:angle="315" android:endColor="#0B8F7A" android:startColor="#38E8C6" />
         </shape>
     </item>
     <item>
         <shape android:shape="oval">
-            <solid android:color="#26FFFFFF" />
+            <gradient android:angle="315" android:endColor="#7A2B2B" android:startColor="#FF8A65" />
         </shape>
     </item>
 </selector>
