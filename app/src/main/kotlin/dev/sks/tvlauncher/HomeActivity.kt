@@ -1,7 +1,6 @@
 package dev.sks.tvlauncher
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -32,19 +31,27 @@ import java.util.Calendar
 import java.util.Collections
 
 class HomeActivity : Activity() {
+    private class Action(val icon: Int, val text: Int, val run: () -> Unit)
+
     private lateinit var home: View
     private lateinit var row: LinearLayout
     private lateinit var title: TextView
     private lateinit var subtitle: TextView
     private lateinit var backdrop: ImageView
-    private lateinit var status: TextView
-    private lateinit var statusIcon: ImageView
+    private lateinit var ps5: ImageView
+    private lateinit var wifi: ImageView
     private lateinit var appsPanel: View
     private lateinit var appsTitle: TextView
     private lateinit var appsSubtitle: TextView
     private lateinit var appsGrid: GridLayout
+    private lateinit var menuLayer: View
+    private lateinit var menuCard: LinearLayout
+    private lateinit var menuTitle: TextView
+    private var menuAnchor: View? = null
     private var favs = mutableListOf<Tile>()
+    private var ps5Tile: Tile? = null
     private var picking = false
+    private var netText = ""
     private var currentBackdrop: Drawable? = null
     private val backdrops = HashMap<String, Drawable>()
     private val ease = DecelerateInterpolator()
@@ -72,16 +79,27 @@ class HomeActivity : Activity() {
         title = findViewById(R.id.title)
         subtitle = findViewById(R.id.subtitle)
         backdrop = findViewById(R.id.backdrop)
-        status = findViewById(R.id.status)
-        statusIcon = findViewById(R.id.status_icon)
+        ps5 = findViewById(R.id.ps5)
+        wifi = findViewById(R.id.wifi)
         appsPanel = findViewById(R.id.apps_panel)
         appsTitle = findViewById(R.id.apps_title)
         appsSubtitle = findViewById(R.id.apps_subtitle)
         appsGrid = findViewById(R.id.apps_grid)
+        menuLayer = findViewById(R.id.menu_layer)
+        menuCard = findViewById(R.id.menu_card)
+        menuTitle = findViewById(R.id.menu_title)
 
-        dock(R.id.all_apps, R.string.all_apps, R.string.all_apps_hint) { showApps(pick = false) }
-        dock(R.id.inputs, R.string.inputs, R.string.inputs_hint) { chooseInput() }
-        dock(R.id.settings, R.string.settings, R.string.settings_hint) {
+        button(findViewById(R.id.all_apps), { hero(getString(R.string.all_apps), getString(R.string.all_apps_hint)) }) {
+            showApps(pick = false)
+        }
+        button(ps5, { ps5Tile?.let { hero(it.label, it.subtitle); glow("ps5") { PS_BLUE } } }) {
+            ps5Tile?.let { Tiles.open(this, it.id) } ?: Toast.makeText(this, R.string.ps5_missing, Toast.LENGTH_SHORT).show()
+        }
+        button(wifi, { hero(getString(R.string.wifi), netText) }) {
+            val wifiSettings = Intent(Settings.ACTION_WIFI_SETTINGS)
+            Tiles.start(this, if (wifiSettings.resolveActivity(packageManager) != null) wifiSettings else Intent(Settings.ACTION_SETTINGS))
+        }
+        button(findViewById(R.id.settings), { hero(getString(R.string.settings), getString(R.string.settings_hint)) }) {
             Tiles.start(this, Intent(Settings.ACTION_SETTINGS))
         }
 
@@ -125,12 +143,16 @@ class HomeActivity : Activity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
+        if (menuLayer.visibility == View.VISIBLE) closeMenu()
         if (appsPanel.visibility == View.VISIBLE) hideApps() else row.getChildAt(0)?.requestFocus()
     }
 
     @Deprecated("Home screen has nowhere to go back to.")
     override fun onBackPressed() {
-        if (appsPanel.visibility == View.VISIBLE) hideApps()
+        when {
+            menuLayer.visibility == View.VISIBLE -> closeMenu()
+            appsPanel.visibility == View.VISIBLE -> hideApps()
+        }
     }
 
     private fun setStatus(caps: NetworkCapabilities?) {
@@ -141,18 +163,26 @@ class HomeActivity : Activity() {
             else -> getString(R.string.online)
         }
         val online = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-        status.text = when {
+        netText = when {
             name == null -> getString(R.string.offline)
-            online -> name
+            online -> getString(R.string.connected, name)
             else -> getString(R.string.no_internet, name)
         }
-        statusIcon.setColorFilter(getColor(if (online) R.color.text else R.color.warn))
+        wifi.setImageResource(if (online) R.drawable.ic_wifi else R.drawable.ic_wifi_off)
+        if (wifi.isFocused) subtitle.text = netText
+    }
+
+    private fun hero(t: CharSequence, sub: CharSequence) {
+        title.text = t
+        subtitle.text = sub
     }
 
     // Favourites row
 
     private fun showFavourites(focus: Int = 0) {
         favs = Tiles.favourites(this).toMutableList()
+        ps5Tile = Tiles.input(this, Tiles.PS5)
+        ps5.visibility = if (ps5Tile != null) View.VISIBLE else View.GONE
         renderFavourites(focus)
     }
 
@@ -161,7 +191,7 @@ class HomeActivity : Activity() {
         row.removeAllViews()
         val w = dp(TILE_W)
         val views = favs.mapIndexed { i, t ->
-            tileView(t, ::focusTile, onClick = { Tiles.open(this, t.id) }, onLongClick = { editFavourite(i) })
+            tileView(t, ::focusTile, onClick = { Tiles.open(this, t.id) }, onHold = { v -> favouriteMenu(v, i) })
         }.toMutableList()
         if (favs.size < Tiles.MAX_FAVS) {
             val add = Tile("add", getString(R.string.add), getString(R.string.add_hint), getDrawable(R.drawable.ic_add)!!, false)
@@ -174,24 +204,27 @@ class HomeActivity : Activity() {
     }
 
     private fun focusTile(t: Tile) {
-        title.text = t.label
-        subtitle.text = t.subtitle
-        setBackdrop(t)
+        hero(t.label, t.subtitle)
+        glow(t.id) { vivid(t) }
     }
 
-    private fun editFavourite(i: Int) {
-        val options = arrayOf(getString(R.string.move_left), getString(R.string.move_right), getString(R.string.remove))
-        dialog().setTitle(favs[i].label).setItems(options) { _, which ->
-            var focus = i
-            when (which) {
-                0 -> if (i > 0) Collections.swap(favs, i, --focus)
-                1 -> if (i < favs.lastIndex) Collections.swap(favs, i, ++focus)
-                2 -> favs.removeAt(i)
-            }
+    private fun favouriteMenu(anchor: View, i: Int) {
+        val t = favs[i]
+        fun save(focus: Int) {
             Tiles.saveFavourites(this, favs.map { it.id })
             renderFavourites(focus)
-        }.show()
+        }
+        showMenu(anchor, t.label, listOfNotNull(
+            Action(R.drawable.ic_left, R.string.move_left) { Collections.swap(favs, i, i - 1); save(i - 1) }.takeIf { i > 0 },
+            Action(R.drawable.ic_right, R.string.move_right) { Collections.swap(favs, i, i + 1); save(i + 1) }.takeIf { i < favs.lastIndex },
+            Action(R.drawable.ic_remove, R.string.remove_from_home) { favs.removeAt(i); save(i) },
+            appInfo(t),
+        ))
     }
+
+    private fun appInfo(t: Tile) = Action(R.drawable.ic_info, R.string.app_info) {
+        Tiles.start(this, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", t.id, null)))
+    }.takeIf { !t.id.startsWith("input:") }
 
     // All apps panel; pick = choosing something to pin
 
@@ -201,12 +234,13 @@ class HomeActivity : Activity() {
         appsSubtitle.text = ""
         appsGrid.removeAllViews()
         val pinned = favs.map { it.id }.toSet()
-        val inputs = if (pick) Tiles.inputs(this).map { it.name }.distinct().mapNotNull { Tiles.input(this, it) } else emptyList()
+        val inputs = if (!pick) emptyList() else Tiles.inputs(this).map { it.name }.distinct()
+            .filter { it != Tiles.PS5 }.mapNotNull { Tiles.input(this, it) }
         val w = (resources.displayMetrics.widthPixels - dp(56 * 2) - dp(GAP) * appsGrid.columnCount) / appsGrid.columnCount
         (inputs + Tiles.apps(this)).filter { !pick || it.id !in pinned }.forEach { t ->
-            val v = tileView(t, { appsSubtitle.text = it.label; setBackdrop(it) },
+            val v = tileView(t, { appsSubtitle.text = it.label; glow(it.id) { vivid(it) } },
                 onClick = { if (pick) addFavourite(t) else Tiles.open(this, t.id) },
-                onLongClick = if (pick) null else ({ appMenu(t) }))
+                onHold = if (pick) null else ({ v -> appMenu(v, t) }))
             appsGrid.addView(v, GridLayout.LayoutParams().apply {
                 width = w; height = w * 9 / 16
                 setMargins(0, 0, dp(GAP), dp(GAP))
@@ -231,33 +265,70 @@ class HomeActivity : Activity() {
         renderFavourites(favs.lastIndex)
     }
 
-    private fun appMenu(t: Tile) {
+    private fun appMenu(anchor: View, t: Tile) {
         val canAdd = favs.size < Tiles.MAX_FAVS && favs.none { it.id == t.id }
-        val options = listOfNotNull(getString(R.string.add_to_home).takeIf { canAdd }, getString(R.string.app_info))
-        dialog().setTitle(t.label).setItems(options.toTypedArray()) { _, which ->
-            if (canAdd && which == 0) addFavourite(t)
-            else Tiles.start(this, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", t.id, null)))
-        }.show()
+        showMenu(anchor, t.label, listOfNotNull(
+            Action(R.drawable.ic_pin, R.string.add_to_home) { addFavourite(t) }.takeIf { canAdd },
+            appInfo(t),
+        ))
     }
 
-    // One entry per port; a CEC device name (e.g. PlayStation 5) replaces the bare port.
-    private fun chooseInput() {
-        val inputs = Tiles.inputs(this).groupBy { it.port }.map { (port, list) ->
-            list.lastOrNull { it.name != port }?.let { "$port  ·  ${it.name}" to it.name } ?: (port to port)
+    // Hold-OK menu
+
+    private fun showMenu(anchor: View, heading: String, actions: List<Action>) {
+        menuAnchor = anchor
+        menuTitle.text = heading
+        while (menuCard.childCount > 1) menuCard.removeViewAt(1)
+        val items = actions.map { a ->
+            layoutInflater.inflate(R.layout.menu_item, menuCard, false).apply {
+                id = View.generateViewId()
+                findViewById<ImageView>(R.id.icon).setImageResource(a.icon)
+                findViewById<TextView>(R.id.text).setText(a.text)
+                setOnClickListener { closeMenu(); a.run() }
+                menuCard.addView(this)
+            }
         }
-        if (inputs.isEmpty()) {
-            Toast.makeText(this, R.string.no_inputs, Toast.LENGTH_SHORT).show()
-            return
-        }
-        dialog().setTitle(R.string.inputs).setItems(inputs.map { it.first }.toTypedArray()) { _, which ->
-            Tiles.open(this, "input:" + inputs[which].second)
-        }.show()
+        items.forEach { it.nextFocusLeftId = it.id; it.nextFocusRightId = it.id }
+        items.first().nextFocusUpId = items.first().id
+        items.last().nextFocusDownId = items.last().id
+
+        menuLayer.visibility = View.VISIBLE
+        menuCard.measure(View.MeasureSpec.makeMeasureSpec(resources.getDimensionPixelSize(R.dimen.menu_w), View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.UNSPECIFIED)
+        val loc = IntArray(2).also(anchor::getLocationInWindow)
+        val maxX = resources.displayMetrics.widthPixels - menuCard.measuredWidth - dp(24)
+        val above = loc[1] - menuCard.measuredHeight - dp(24)
+        val fitsAbove = above > dp(24)
+        menuCard.x = loc[0].coerceIn(dp(24), maxX).toFloat()
+        menuCard.y = (if (fitsAbove) above else loc[1] + (anchor.height * anchor.scaleY).toInt() + dp(24)).toFloat()
+        menuCard.pivotX = 0f
+        menuCard.pivotY = if (fitsAbove) menuCard.measuredHeight.toFloat() else 0f
+        menuCard.alpha = 0f
+        menuCard.scaleX = 0.92f
+        menuCard.scaleY = 0.92f
+        menuCard.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).setInterpolator(ease).start()
+        menuLayer.alpha = 0f
+        menuLayer.animate().alpha(1f).setDuration(180).start()
+        items.first().requestFocus()
     }
 
-    // Ambient backdrop
+    private fun closeMenu() {
+        menuLayer.visibility = View.GONE
+        menuAnchor?.requestFocus()
+        menuAnchor = null
+    }
 
-    private fun setBackdrop(t: Tile) {
-        val next = backdrops.getOrPut(t.id) { glow(vivid(t)) }
+    // Ambient glow
+
+    private fun glow(key: String, colour: () -> Int) {
+        val next = backdrops.getOrPut(key) {
+            GradientDrawable().apply {
+                gradientType = GradientDrawable.RADIAL_GRADIENT
+                colors = intArrayOf(colour(), getColor(R.color.bg))
+                setGradientCenter(0.85f, 0.05f)
+                gradientRadius = resources.displayMetrics.widthPixels * 0.85f
+            }
+        }
         if (next === currentBackdrop) return
         val from = currentBackdrop ?: ColorDrawable(getColor(R.color.bg))
         currentBackdrop = next
@@ -265,13 +336,6 @@ class HomeActivity : Activity() {
             isCrossFadeEnabled = true
             startTransition(400)
         })
-    }
-
-    private fun glow(colour: Int) = GradientDrawable().apply {
-        gradientType = GradientDrawable.RADIAL_GRADIENT
-        colors = intArrayOf(colour, getColor(R.color.bg))
-        setGradientCenter(0.85f, 0.05f)
-        gradientRadius = resources.displayMetrics.widthPixels * 0.85f
     }
 
     // Most saturated-and-bright pixel of the art, capped so the glow never washes out the text.
@@ -291,7 +355,7 @@ class HomeActivity : Activity() {
             if (score > bestScore) { bestScore = score; best = hsv.copyOf() }
         }
         bmp.recycle()
-        if (bestScore < 0.15f) return 0xFF3A3F4B.toInt()
+        if (bestScore < 0.15f) return NEUTRAL
         best[1] = best[1].coerceAtMost(0.9f)
         best[2] = best[2].coerceAtMost(0.7f)
         return Color.HSVToColor(best)
@@ -300,7 +364,7 @@ class HomeActivity : Activity() {
     // Views
 
     private fun tileView(
-        t: Tile, onFocus: (Tile) -> Unit, onClick: () -> Unit, onLongClick: (() -> Unit)? = null,
+        t: Tile, onFocus: (Tile) -> Unit, onClick: () -> Unit, onHold: ((View) -> Unit)? = null,
     ) = ImageView(this).apply {
         setImageDrawable(t.art)
         scaleType = if (t.crop) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
@@ -312,28 +376,28 @@ class HomeActivity : Activity() {
         isFocusable = true
         contentDescription = t.label
         setOnClickListener { onClick() }
-        onLongClick?.let { setOnKeyListener(holdOk(it)) }
+        onHold?.let { cb -> setOnKeyListener(holdOk { cb(this) }) }
         onFocusChangeListener = View.OnFocusChangeListener { v, focused ->
-            pop(v, focused, 1.15f, DIM)
+            pop(v, focused, 1.15f)
             if (focused) onFocus(t)
         }
     }
 
-    private fun dock(id: Int, name: Int, hint: Int, onClick: () -> Unit) = findViewById<View>(id).apply {
-        alpha = DIM
-        setOnClickListener { onClick() }
-        onFocusChangeListener = View.OnFocusChangeListener { v, focused ->
-            pop(v, focused, 1.1f, DIM)
+    private fun button(v: View, onFocus: () -> Unit, onClick: () -> Unit) {
+        v.alpha = DIM
+        v.setOnClickListener { onClick() }
+        v.onFocusChangeListener = View.OnFocusChangeListener { _, focused ->
+            pop(v, focused, 1.1f)
             if (focused) {
-                title.setText(name)
-                subtitle.setText(hint)
+                glow("neutral") { NEUTRAL }
+                onFocus()
             }
         }
     }
 
-    private fun pop(v: View, focused: Boolean, scale: Float, dim: Float) {
+    private fun pop(v: View, focused: Boolean, scale: Float) {
         val s = if (focused) scale else 1f
-        v.animate().scaleX(s).scaleY(s).alpha(if (focused) 1f else dim)
+        v.animate().scaleX(s).scaleY(s).alpha(if (focused) 1f else DIM)
             .setDuration(200).setInterpolator(ease).withLayer().start()
     }
 
@@ -353,13 +417,13 @@ class HomeActivity : Activity() {
         }
     }
 
-    private fun dialog() = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     private companion object {
         const val TILE_W = 192
         const val GAP = 22
         const val DIM = 0.65f
+        const val NEUTRAL = 0xFF3A3F4B.toInt()
+        const val PS_BLUE = 0xFF0058B0.toInt()
     }
 }

@@ -26,9 +26,9 @@ class Input(val name: String, val port: String, val info: TvInputInfo)
 
 object Tiles {
     const val MAX_FAVS = 8
+    const val PS5 = "PlayStation 5"
     private const val INPUT = "input:"
     private val DEFAULT_FAVS = listOf(
-        "${INPUT}PlayStation 5",
         "com.google.android.youtube.tv",
         "com.amazon.amazonvideo.livingroom",
         "com.netflix.ninja",
@@ -141,16 +141,19 @@ object Tiles {
     // Opening
 
     fun open(ctx: Context, id: String) {
-        if (!id.startsWith(INPUT)) return start(ctx, launchIntent(ctx, id))
+        if (!id.startsWith(INPUT)) {
+            start(ctx, launchIntent(ctx, id))
+            return
+        }
         val target = findInput(ctx, id.removePrefix(INPUT), inputs(ctx))
         start(ctx, target?.let { Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(it.info.id)) })
     }
 
-    fun start(ctx: Context, intent: Intent?) {
-        try {
-            ctx.startActivity(intent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: throw ActivityNotFoundException())
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(ctx, R.string.cannot_open, Toast.LENGTH_SHORT).show()
-        }
+    fun start(ctx: Context, intent: Intent?): Boolean = try {
+        ctx.startActivity(intent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: throw ActivityNotFoundException())
+        true
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(ctx, R.string.cannot_open, Toast.LENGTH_SHORT).show()
+        false
     }
 }

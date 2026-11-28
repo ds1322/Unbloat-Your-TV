@@ -8,21 +8,21 @@
     <string name="all_apps_hint">Everything installed</string>
     <string name="add_to_home">Add to home</string>
     <string name="app_info">App info</string>
-    <string name="inputs">Inputs</string>
-    <string name="inputs_hint">Switch HDMI source</string>
+    <string name="remove_from_home">Remove from home</string>
+    <string name="ps5">PS5</string>
+    <string name="ps5_missing">PS5 not found on any HDMI port</string>
     <string name="settings">Settings</string>
-    <string name="settings_hint">Wi-Fi, picture, sound and more</string>
+    <string name="settings_hint">Picture, sound, apps and more</string>
     <string name="hint_app">OK to open  ·  hold OK for options</string>
     <string name="hint_input">%1$s  ·  OK to switch</string>
     <string name="move_left">Move left</string>
     <string name="move_right">Move right</string>
-    <string name="remove">Remove</string>
-    <string name="no_inputs">No HDMI inputs found</string>
     <string name="wifi">Wi-Fi</string>
     <string name="ethernet">Ethernet</string>
-    <string name="online">Online</string>
-    <string name="offline">Offline</string>
-    <string name="no_internet">%1$s · no internet</string>
+    <string name="online">Network</string>
+    <string name="offline">Offline  ·  OK to connect</string>
+    <string name="connected">Connected via %1$s  ·  OK for network settings</string>
+    <string name="no_internet">%1$s connected, no internet  ·  OK for network settings</string>
     <string name="morning">Good morning</string>
     <string name="afternoon">Good afternoon</string>
     <string name="evening">Good evening</string>
@@ -36,6 +36,7 @@
     <color name="warn">#FF8A65</color>
 
     <dimen name="edge">56dp</dimen>
+    <dimen name="menu_w">300dp</dimen>
 
     <style name="Theme.Home" parent="android:Theme.Material.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@color/bg</item>

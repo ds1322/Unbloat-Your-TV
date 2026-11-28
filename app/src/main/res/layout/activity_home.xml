@@ -47,35 +47,17 @@
             android:format24Hour="EEEE, d MMMM" />
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+    <ImageView
+        android:id="@+id/settings"
+        style="@style/Dock"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_gravity="top|end"
         android:layout_marginTop="44dp"
         android:layout_marginEnd="@dimen/edge"
-        android:background="@drawable/pill"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingTop="7dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="7dp">
-
-        <ImageView
-            android:id="@+id/status_icon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_marginEnd="8dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_wifi" />
-
-        <TextView
-            android:id="@+id/status"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/text"
-            android:textSize="14sp" />
-    </LinearLayout>
+        android:contentDescription="@string/settings"
+        android:padding="12dp"
+        android:src="@drawable/ic_settings" />
 
     <LinearLayout
         android:id="@+id/home"
@@ -102,7 +84,7 @@
             style="@style/Caption"
             android:layout_marginStart="@dimen/edge" />
 
-        <HorizontalScrollView
+        <dev.sks.tvlauncher.Shelf
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -122,7 +104,7 @@
                 android:paddingTop="20dp"
                 android:paddingEnd="@dimen/edge"
                 android:paddingBottom="20dp" />
-        </HorizontalScrollView>
+        </dev.sks.tvlauncher.Shelf>
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -139,16 +121,17 @@
                 android:src="@drawable/ic_grid" />
 
             <ImageView
-                android:id="@+id/inputs"
+                android:id="@+id/ps5"
                 style="@style/Dock"
-                android:contentDescription="@string/inputs"
-                android:src="@drawable/ic_input" />
+                android:background="@drawable/ps5_bg"
+                android:contentDescription="@string/ps5"
+                android:src="@drawable/ic_gamepad" />
 
             <ImageView
-                android:id="@+id/settings"
+                android:id="@+id/wifi"
                 style="@style/Dock"
-                android:contentDescription="@string/settings"
-                android:src="@drawable/ic_tune" />
+                android:contentDescription="@string/wifi"
+                android:src="@drawable/ic_wifi" />
         </LinearLayout>
     </LinearLayout>
 
@@ -157,6 +140,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/panel"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:paddingStart="@dimen/edge"
         android:paddingTop="40dp"
@@ -194,4 +179,33 @@
                 android:padding="20dp" />
         </ScrollView>
     </LinearLayout>
+
+    <!-- Hold-OK menu: a card floated next to the tile; focus is trapped inside while open. -->
+    <FrameLayout
+        android:id="@+id/menu_layer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#A6000000"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/menu_card"
+            android:layout_width="@dimen/menu_w"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:background="@drawable/menu_card"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/menu_title"
+                style="@style/Caption"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="6dp"
+                android:letterSpacing="0.12"
+                android:textAllCaps="true"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </FrameLayout>
 </FrameLayout>
