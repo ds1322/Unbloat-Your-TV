@@ -33,7 +33,6 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
     private val warp: TextView = root.findViewById(R.id.holo_warp)
     private val flash: View = root.findViewById(R.id.holo_flash)
     private val chipPs5: TextView = root.findViewById(R.id.holo_chip_ps5)
-    private val chipWifi: TextView = root.findViewById(R.id.holo_chip_wifi)
     private val mono = Fonts.mono(a)
     private var tiles = listOf<Tile>()
     private var cards = listOf<Card>()
@@ -63,16 +62,12 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         }
         ring.nextFocusDownId = R.id.holo_chip_ps5
 
-        chip(root.findViewById(R.id.holo_chip_all), R.drawable.ic_grid, CYAN, "ALL APPS", { "EVERYTHING INSTALLED" }) {
-            a.showApps(pick = false)
-        }
         chip(chipPs5, R.drawable.ic_gamepad, PS_BLUE, "PLAYSTATION 5", { "${a.ps5?.port ?: ""} · OK TO SWITCH" }) {
             stars.warp()
             a.openPs5()
         }
-        chip(chipWifi, R.drawable.ic_wifi, CYAN, "WI-FI", { a.netShort() }) { a.openWifi() }
-        val settings: TextView = root.findViewById(R.id.holo_chip_settings)
-        chip(settings, R.drawable.ic_settings, CYAN, "SETTINGS", { "TV SETTINGS · LOOK" }) { a.settingsMenu(settings) }
+        val more: TextView = root.findViewById(R.id.holo_chip_more)
+        chip(more, R.drawable.ic_grid, CYAN, "MENU", { "ALL APPS · SETTINGS · THEME" }) { a.moreMenu(more) }
     }
 
     override fun render(focus: Int) {
@@ -83,19 +78,10 @@ class HoloUi(private val a: HomeActivity, root: FrameLayout) : HomeUi {
         idx = (if (focus >= 0) focus else idx).coerceIn(0, tiles.lastIndex)
         chipPs5.visibility = if (a.ps5 != null) View.VISIBLE else View.GONE
         chipPs5.text = "PS5 · ${a.ps5?.port ?: ""}".uppercase()
-        network()
+        ring.nextFocusDownId = if (a.ps5 != null) R.id.holo_chip_ps5 else R.id.holo_chip_more
         arrange(false)
         if (focus >= 0) ring.requestFocus()
         if (ring.isFocused) titleFor(tiles[idx])
-    }
-
-    override fun network() {
-        chipWifi.text = when {
-            a.netKind == null -> "OFFLINE"
-            a.online -> "${a.netKind} · ONLINE"
-            else -> "${a.netKind} · NO INTERNET"
-        }.uppercase()
-        if (chipWifi.isFocused) hint.text = "▸ ${a.netShort().uppercase()} ◂"
     }
 
     override fun focusHome() {

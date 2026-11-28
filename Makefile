@@ -64,10 +64,6 @@ install: build
 open:
 	adb -s $(SERIAL) shell am start -n dev.sks.tvlauncher/.HomeActivity
 
-# Throwaway: three design prototypes in the browser.
-designs:
-	open prototype/designs.html
-
 # Pin Lite Home as HOME, then disable the stock launcher and the setup wizard (whose HOME filter outranks ours).
 make-default:
 	bash scripts/debloat.sh home

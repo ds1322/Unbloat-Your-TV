@@ -5,12 +5,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.View
@@ -26,8 +22,6 @@ class HomeActivity : Activity() {
 
     var favs: List<Tile> = emptyList(); private set
     var ps5: Tile? = null; private set
-    var netKind: String? = null; private set
-    var online = false; private set
 
     private lateinit var ui: HomeUi
     private lateinit var themeRoot: FrameLayout
@@ -53,12 +47,6 @@ class HomeActivity : Activity() {
         }
     }
 
-    private val net by lazy { getSystemService(ConnectivityManager::class.java) }
-    private val netCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onCapabilitiesChanged(n: Network, caps: NetworkCapabilities) = setStatus(caps)
-        override fun onLost(n: Network) = setStatus(null)
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
@@ -72,6 +60,8 @@ class HomeActivity : Activity() {
         menuTitle = findViewById(R.id.menu_title)
 
         ui = if (look == LOOK_GLASS) GlassUi(this, themeRoot) else HoloUi(this, themeRoot)
+        // Both looks paint an opaque full-screen background; skip the window's fill (saves a 1080p pass per frame).
+        window.setBackgroundDrawable(null)
         registerReceiver(packageReceiver, IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REMOVED)
@@ -83,8 +73,6 @@ class HomeActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
-        setStatus(null)
-        net.registerDefaultNetworkCallback(netCallback, Handler(mainLooper))
         if (appsPanel.visibility != View.VISIBLE) ui.start()
     }
 
@@ -94,7 +82,6 @@ class HomeActivity : Activity() {
     }
 
     override fun onStop() {
-        net.unregisterNetworkCallback(netCallback)
         ui.stop()
         super.onStop()
     }
@@ -136,25 +123,6 @@ class HomeActivity : Activity() {
         ui.render(focus)
     }
 
-    // Network
-
-    private fun setStatus(caps: NetworkCapabilities?) {
-        netKind = when {
-            caps == null -> null
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> getString(R.string.wifi)
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> getString(R.string.ethernet)
-            else -> getString(R.string.online)
-        }
-        online = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-        ui.network()
-    }
-
-    fun netShort(): String = when {
-        netKind == null -> getString(R.string.offline)
-        online -> getString(R.string.connected, netKind)
-        else -> getString(R.string.no_internet, netKind)
-    }
-
     // Actions shared by both looks
 
     fun colour(t: Tile) = colours.getOrPut(t.id) { Tiles.vivid(this, t) }
@@ -169,22 +137,17 @@ class HomeActivity : Activity() {
         ps5?.let(::open) ?: Toast.makeText(this, R.string.ps5_missing, Toast.LENGTH_SHORT).show()
     }
 
-    fun openWifi() {
-        val wifi = Intent(Settings.ACTION_WIFI_SETTINGS)
-        Tiles.start(this, if (wifi.resolveActivity(packageManager) != null) wifi else Intent(Settings.ACTION_SETTINGS))
-    }
-
-    fun settingsMenu(anchor: View) {
-        fun lookItem(key: String, name: Int) = Action(if (look == key) R.drawable.ic_check else R.drawable.ic_palette, getString(name)) {
-            if (look != key) {
-                prefs.edit().putString("look", key).apply()
+    /** The second button: everything that isn't the PS5. */
+    fun moreMenu(anchor: View) {
+        showMenu(anchor, getString(R.string.menu), listOf(
+            Action(R.drawable.ic_grid, getString(R.string.all_apps)) { showApps(pick = false) },
+            Action(R.drawable.ic_settings, getString(R.string.settings)) {
+                Tiles.start(this, Intent(Settings.ACTION_SETTINGS))
+            },
+            Action(R.drawable.ic_palette, getString(if (look == LOOK_GLASS) R.string.theme_holo else R.string.theme_glass)) {
+                prefs.edit().putString("look", if (look == LOOK_GLASS) LOOK_HOLO else LOOK_GLASS).apply()
                 recreate()
-            }
-        }
-        showMenu(anchor, getString(R.string.settings), listOf(
-            Action(R.drawable.ic_settings, getString(R.string.tv_settings)) { Tiles.start(this, Intent(Settings.ACTION_SETTINGS)) },
-            lookItem(LOOK_HOLO, R.string.look_holo),
-            lookItem(LOOK_GLASS, R.string.look_glass),
+            },
         ))
     }
 

@@ -23,7 +23,6 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
-import kotlin.random.Random
 
 /** Small shared helpers for both looks. */
 
@@ -150,14 +149,6 @@ class CutCorner(private val fill: Int, private val stroke: Int, private val cut:
 object Textures {
     fun scanlines(ctx: Context) = tile(ctx, Bitmap.createBitmap(1, 5, Bitmap.Config.ARGB_8888).apply {
         setPixel(0, 0, 0x0EFFFFFF); setPixel(0, 1, 0x0EFFFFFF)
-    })
-
-    fun grain(ctx: Context) = tile(ctx, Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888).apply {
-        val r = Random(7)
-        for (x in 0 until 96) for (y in 0 until 96) {
-            val v = r.nextInt(256)
-            setPixel(x, y, Color.argb(16, v, v, v))
-        }
     })
 
     private fun tile(ctx: Context, b: Bitmap) = BitmapDrawable(ctx.resources, b).apply {

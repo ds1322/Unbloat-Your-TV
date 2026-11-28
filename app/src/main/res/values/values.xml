@@ -11,28 +11,22 @@
     <string name="move_left">Move left</string>
     <string name="move_right">Move right</string>
     <string name="settings">Settings</string>
-    <string name="tv_settings">TV settings</string>
-    <string name="look_holo">Look · Holo Ring</string>
-    <string name="look_glass">Look · Liquid Glass</string>
+    <string name="menu">Menu</string>
+    <string name="menu_hint">Menu · apps, settings, theme</string>
+    <string name="theme_holo">Theme · Holo Ring</string>
+    <string name="theme_glass">Theme · Liquid Glass</string>
     <string name="ps5_name">PlayStation 5</string>
     <string name="ps5_missing">PS5 not found on any HDMI port</string>
     <string name="ps5_ready">%1$s · Ready to play</string>
     <string name="hint_app">OK to open  ·  hold OK for options</string>
     <string name="hint_input">%1$s  ·  OK to switch</string>
-    <string name="wifi">Wi-Fi</string>
-    <string name="ethernet">Ethernet</string>
-    <string name="online">Network</string>
-    <string name="offline">Offline</string>
-    <string name="connected">Connected · %1$s</string>
-    <string name="no_internet">%1$s · no internet</string>
     <string name="morning">Good morning</string>
     <string name="afternoon">Good afternoon</string>
     <string name="evening">Good evening</string>
     <string name="night">Good night</string>
 
     <string name="sys_online">LITE//HOME · SYS ONLINE</string>
-    <string name="holo_all">ALL APPS</string>
-    <string name="holo_settings">SETTINGS</string>
+    <string name="holo_menu">MENU</string>
     <string name="holo_launch">Press OK to launch</string>
     <string name="holo_engaging">Engaging  %1$s</string>
 

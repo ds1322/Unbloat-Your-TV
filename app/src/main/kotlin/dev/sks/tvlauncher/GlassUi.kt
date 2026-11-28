@@ -1,10 +1,12 @@
 package dev.sks.tvlauncher
 
-import android.animation.ObjectAnimator
-import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Path
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -26,86 +28,40 @@ class GlassUi(private val a: HomeActivity, private val root: FrameLayout) : Home
     private val dock: LinearLayout = root.findViewById(R.id.glass_dock)
     private val label: TextView = root.findViewById(R.id.glass_label)
     private val ps5Card: View = root.findViewById(R.id.glass_ps5)
-    private val wifiCard: View = root.findViewById(R.id.glass_wifi)
     private val zoom: ImageView = root.findViewById(R.id.glass_zoom)
-    private val blob1: ImageView = root.findViewById(R.id.glass_blob1)
-    private val accent = Glow(blob1, 0.5f, 0.5f, a.dp(250).toFloat(), 0xA6)
-    private val drifts = mutableListOf<ObjectAnimator>()
+    private val aurora: Aurora = root.findViewById(R.id.glass_aurora)
     private var slots = listOf<View>()
     private var launching = false
 
     init {
-        fun blob(id: Int, colour: Int, alpha: Int) = root.findViewById<ImageView>(id).apply {
-            setImageDrawable(radial(colour, alpha))
-        }
-        blob(R.id.glass_blob2, 0xFF6A2CFF.toInt(), 0x99)
-        blob(R.id.glass_blob3, 0xFF00B8FF.toInt(), 0x73)
-        blob(R.id.glass_blob4, 0xFFFF2FA0.toInt(), 0x59)
-        accent.set(0xFFFF1F3D.toInt(), 0)
-        listOf(
-            Triple(R.id.glass_blob1, floatArrayOf(190f, 100f, 1.2f), 22_000L),
-            Triple(R.id.glass_blob2, floatArrayOf(-210f, 130f, 0.85f), 26_000L),
-            Triple(R.id.glass_blob3, floatArrayOf(-190f, -100f, 1.2f), 30_000L),
-            Triple(R.id.glass_blob4, floatArrayOf(210f, -130f, 0.85f), 24_000L),
-        ).forEach { (id, m, ms) ->
-            val b = root.findViewById<View>(id)
-            b.setLayerType(View.LAYER_TYPE_HARDWARE, null)
-            drifts += ObjectAnimator.ofPropertyValuesHolder(b,
-                PropertyValuesHolder.ofFloat(View.TRANSLATION_X, 0f, a.dp(m[0]).toFloat()),
-                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 0f, a.dp(m[1]).toFloat()),
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, m[2]),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, m[2]),
-            ).apply {
-                duration = ms
-                repeatCount = ValueAnimator.INFINITE
-                repeatMode = ValueAnimator.REVERSE
-                interpolator = AccelerateDecelerateInterpolator()
-            }
-        }
-        root.findViewById<View>(R.id.glass_grain).background = Textures.grain(a)
         scene.cameraDistance = 20000 * a.resources.displayMetrics.density
 
-        card(ps5Card, PS_BLUE, -0.5f) { zoomFrom(ps5Card, orb(PS_BLUE, 0xFF003B8E.toInt()), a.getDrawable(R.drawable.ic_gamepad)) { a.openPs5() } }
-        card(wifiCard, TEAL, 0.5f) { a.openWifi() }
+        card(ps5Card, PS_BLUE, 0f) { zoomFrom(ps5Card, orb(PS_BLUE, 0xFF003B8E.toInt()), a.getDrawable(R.drawable.ic_gamepad)) { a.openPs5() } }
     }
 
     override fun render(focus: Int) {
         dock.removeAllViews()
         val apps = a.favs + listOfNotNull(a.addTile().takeIf { a.favs.size < Tiles.MAX_FAVS })
-        val system = listOf(
-            Tile(SYS_ALL, a.getString(R.string.all_apps), "", a.getDrawable(R.drawable.ic_grid)!!, false),
-            Tile(SYS_SETTINGS, a.getString(R.string.settings), "", a.getDrawable(R.drawable.ic_settings)!!, false),
-        )
-        slots = apps.mapIndexed { i, t -> slot(t, i) } + separator() + system.map { slot(it, -1) }
+        val menu = Tile(SYS_MENU, a.getString(R.string.menu_hint), "", a.getDrawable(R.drawable.ic_grid)!!, false)
+        slots = apps.mapIndexed { i, t -> slot(t, i) } + separator() + slot(menu, -1)
         slots.forEach(dock::addView)
 
         ps5Card.visibility = if (a.ps5 != null) View.VISIBLE else View.GONE
         root.findViewById<TextView>(R.id.glass_ps5_sub).text = a.getString(R.string.ps5_ready, a.ps5?.port ?: "")
-        val up = if (a.ps5 != null) R.id.glass_ps5 else R.id.glass_wifi
-        slots.forEach { it.nextFocusUpId = up }
+        slots.forEach { it.nextFocusUpId = if (a.ps5 != null) R.id.glass_ps5 else it.id }
         ps5Card.nextFocusDownId = slots.first().id
-        wifiCard.nextFocusDownId = slots.first().id
-        network()
         if (focus >= 0) slots[focus.coerceIn(0, apps.lastIndex)].requestFocus() else magnify()
-    }
-
-    override fun network() {
-        root.findViewById<TextView>(R.id.glass_wifi_sub).text = a.netShort()
-        root.findViewById<View>(R.id.glass_wifi_orb).isActivated = a.online
-        root.findViewById<ImageView>(R.id.glass_wifi_icon).setImageResource(if (a.online) R.drawable.ic_wifi else R.drawable.ic_wifi_off)
     }
 
     override fun focusHome() {
         slots.firstOrNull()?.requestFocus()
     }
 
-    override fun start() {
-        drifts.forEach { if (it.isPaused) it.resume() else if (!it.isStarted) it.start() }
-    }
+    override fun start() = aurora.poke()
 
-    override fun stop() {
-        drifts.forEach { it.pause() }
-    }
+    override fun stop() = aurora.pause()
+
+    override fun poke() = aurora.poke()
 
     override fun resume() {
         val h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
@@ -127,15 +83,8 @@ class GlassUi(private val a: HomeActivity, private val root: FrameLayout) : Home
         val system = fav < 0 || t.id == HomeActivity.ADD
         val c = if (system) NEUTRAL else a.colour(t)
         val icon = ImageView(a).apply {
-            setImageDrawable(t.icon)
-            background = if (system) glassSquare() else GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(shade(c, 1.15f), shade(c, 0.55f))).apply { cornerRadius = a.dp(17).toFloat() }
-            clipToOutline = true
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            if (system) {
-                a.dp(19).let { setPadding(it, it, it, it) }
-                imageTintList = ColorStateList.valueOf(Color.WHITE)
-            }
+            setImageDrawable(bake(t, system, c))
+            scaleType = ImageView.ScaleType.FIT_XY
             pivotX = a.dp(32).toFloat()
             pivotY = a.dp(64).toFloat()
         }
@@ -148,17 +97,16 @@ class GlassUi(private val a: HomeActivity, private val root: FrameLayout) : Home
             addView(icon, FrameLayout.LayoutParams(a.dp(64), a.dp(64), Gravity.CENTER))
             setOnClickListener {
                 when (t.id) {
-                    SYS_ALL -> a.showApps(pick = false)
-                    SYS_SETTINGS -> a.settingsMenu(this)
+                    SYS_MENU -> a.moreMenu(this)
                     HomeActivity.ADD -> a.open(t)
-                    else -> zoomFrom(icon, icon.background.constantState!!.newDrawable().mutate(), t.icon) { a.open(t) }
+                    else -> zoomFrom(icon, iconBg(c), t.icon) { a.open(t) }
                 }
             }
             if (fav >= 0 && t.id != HomeActivity.ADD) setOnKeyListener(holdOk { a.favouriteMenu(this, fav, this) })
             onFocusChangeListener = View.OnFocusChangeListener { v, focused ->
                 if (focused) {
                     showLabel(v, t.label)
-                    accent.set(c, 1100)
+                    aurora.setAccent(c)
                     val i = slots.indexOf(v)
                     tilt((i - (slots.size - 1) / 2f) / ((slots.size - 1) / 2f), up = false)
                 }
@@ -209,7 +157,7 @@ class GlassUi(private val a: HomeActivity, private val root: FrameLayout) : Home
                 .setDuration(420).setInterpolator(ease).start()
             shine.run(focused)
             if (focused) {
-                accent.set(colour, 1100)
+                aurora.setAccent(colour)
                 tilt(pos, up = true)
             }
         }
@@ -259,10 +207,24 @@ class GlassUi(private val a: HomeActivity, private val root: FrameLayout) : Home
 
     // Drawables
 
-    private fun radial(colour: Int, alpha: Int) = GradientDrawable().apply {
-        gradientType = GradientDrawable.RADIAL_GRADIENT
-        colors = intArrayOf(withAlpha(colour, alpha), withAlpha(colour, 0))
-        gradientRadius = a.dp(250).toFloat()
+    // Adaptive icons draw as masked paths, which this GPU redraws slowly every frame; flatten once at magnified size.
+    private fun bake(t: Tile, system: Boolean, c: Int): Drawable {
+        val px = (a.dp(64) * 1.4f).toInt()
+        val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(bmp)
+        val r = px * 17f / 64
+        cv.clipPath(Path().apply { addRoundRect(0f, 0f, px.toFloat(), px.toFloat(), r, r, Path.Direction.CW) })
+        (if (system) glassSquare() else iconBg(c)).apply { setBounds(0, 0, px, px); draw(cv) }
+        val icon = t.icon.constantState?.newDrawable(a.resources)?.mutate() ?: t.icon
+        val pad = if (system) px * 19 / 64 else 0
+        if (system) icon.setTint(Color.WHITE)
+        icon.setBounds(pad, pad, px - pad, px - pad)
+        icon.draw(cv)
+        return BitmapDrawable(a.resources, bmp)
+    }
+
+    private fun iconBg(c: Int) = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(shade(c, 1.15f), shade(c, 0.55f))).apply {
+        cornerRadius = a.dp(17).toFloat()
     }
 
     private fun glassSquare() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0x3DFFFFFF, 0x14FFFFFF)).apply {
@@ -279,11 +241,9 @@ class GlassUi(private val a: HomeActivity, private val root: FrameLayout) : Home
     )
 
     private companion object {
-        const val SYS_ALL = "sys:all"
-        const val SYS_SETTINGS = "sys:settings"
+        const val SYS_MENU = "sys:menu"
         const val SLOT_W = 80
         val PS_BLUE = 0xFF0A84FF.toInt()
-        val TEAL = 0xFF38E8C6.toInt()
         val NEUTRAL = 0xFF8C9BB8.toInt()
     }
 }
