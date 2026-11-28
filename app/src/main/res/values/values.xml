@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lite Home</string>
+    <string name="cannot_open">Can\'t open this app</string>
+
+    <color name="bg">#0E0E10</color>
+    <color name="tile">#1C1C21</color>
+    <color name="text">#FFFFFF</color>
+    <color name="text_dim">#9A9AA3</color>
+
+    <style name="Theme.Home" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:windowShowWallpaper">false</item>
+    </style>
+</resources>

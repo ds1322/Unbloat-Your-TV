@@ -1,0 +1,30 @@
+# <batch> <package>   # reason          (debloat.sh <batch> disables; restore.sh re-enables)
+# batch home = step 4 only. 1 = Google extras, 2 = Skyworth/vendor, 3 = background services.
+# RSS figures are from reports/baseline.md.
+
+home com.google.android.tvlauncher                      # stock launcher, 286 MB
+home com.google.android.tvrecommendations               # its recommendation rows, 106 MB
+home com.google.android.leanbacklauncher.partnercustomizer
+home com.smartdevice.leanbacklauncher.customizer        # vendor rows for stock launcher, 39 MB
+
+1 com.google.android.apps.mediashell                    # Chromecast built-in, 84 MB
+1 com.google.android.videos                             # Play Movies + its TV input, 81 MB
+1 com.google.android.play.games
+1 com.google.android.backdrop                           # Ambient screensaver (falls back to basic)
+1 com.google.android.feedback
+1 com.google.android.tv.bugreportsender
+1 com.google.android.marvin.talkback                    # screen reader
+1 com.android.printspooler
+
+2 com.smartdevice.acr.recommendation                    # ACR: watches what is on screen
+2 com.smartdevice.recommendation                        # vendor content recs, 38 MB
+2 com.smartdevice.epopplayer                            # store demo player
+2 fusion.android.tv.demo                                # store demo mode
+2 com.Smartdevice.emanual
+2 com.qjy.browser                                       # vendor browser
+2 com.smartdevice.duplebluetooth                        # dual Bluetooth audio
+2 com.tianci.localmedia                                 # USB media player
+
+3 com.android.settings.intelligence                     # Settings search, 47 MB
+3 com.google.android.syncadapters.calendar
+3 com.google.android.tv.remote.service                  # phone-as-remote (Google TV app)
