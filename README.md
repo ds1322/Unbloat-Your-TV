@@ -21,7 +21,7 @@ It asks for your TV details and IP, shows each step as it runs, and turns nothin
 **Or run it yourself:**
 
 ```sh
-git clone https://github.com/<you>/lite-home && cd lite-home
+git clone https://github.com/imsks/Unbloat-Your-TV && cd Unbloat-Your-TV
 ./install.sh
 ```
 

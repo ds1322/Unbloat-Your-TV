@@ -1,20 +1,18 @@
 #!/usr/bin/env bash
 # Lite Home installer. Asks what it needs, shows every step, logs everything to logs/.
-# usage: ./install.sh [--ip 192.168.1.20] [--look holo|glass] [--debloat none|launcher|all] [--reboot-test yes|no]
-#                     [--apk file.apk] [--yes]
+# usage: ./install.sh [--ip 192.168.1.20] [--look holo|glass] [--debloat none|all] [--apk file.apk] [--yes]
 set -uo pipefail
 cd "$(dirname "$0")"
 
-IP="" LOOK="" DEBLOAT="" REBOOT_TEST="" APK="" YES=0
+IP="" LOOK="" DEBLOAT="" APK="" YES=0
 while (($#)); do
   case $1 in
     --ip) IP=$2; shift ;;
     --look) LOOK=$2; shift ;;
     --debloat) DEBLOAT=$2; shift ;;
-    --reboot-test) REBOOT_TEST=$2; shift ;;
     --apk) APK=$2; shift ;;
     --yes|-y) YES=1 ;;
-    -h|--help) sed -n '2,4p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,3p' "$0"; exit 0 ;;
     *) echo "unknown option: $1"; exit 2 ;;
   esac
   shift
@@ -60,17 +58,6 @@ is_home() {
     tv dumpsys activity activities | grep -m1 mResumedActivity | grep -q "$PKG/" && return 0
   done
   return 1
-}
-
-wait_boot() {
-  printf '  waiting for the TV to restart '
-  sleep 20
-  for _ in $(seq 60); do
-    adb connect "$IP:5555" >/dev/null 2>&1
-    [[ $(tv getprop sys.boot_completed) == 1 ]] && { printf ' done\n'; sleep 15; return 0; }
-    printf '.'; sleep 5
-  done
-  printf '\n'; return 1
 }
 
 restore_home() {
@@ -170,13 +157,6 @@ run bash scripts/debloat.sh home
 run adb -s "$IP:5555" shell cmd package set-home-activity "$PKG/.HomeActivity"
 is_home || { restore_home; die "Home button didn't open Lite Home. Your TV is back to normal."; }
 ok "Home button opens Lite Home"
-ask REBOOT_TEST "Restart the TV once to double-check? (yes/no)" yes
-if [[ $REBOOT_TEST == y* ]]; then
-  run adb -s "$IP:5555" reboot
-  wait_boot || die "TV didn't come back. Turn it on, then run: make restore"
-  if ! is_home; then restore_home; die "TV didn't start into Lite Home. It's back to normal — please open an issue with this log."; fi
-  ok "TV starts straight into Lite Home"
-fi
 
 # 7 ─────────────────────────────────────────────────────────────
 step "Freeing up memory"
@@ -193,5 +173,8 @@ else
   say "Skipped."
 fi
 
-printf '\n%s✓ Done.%s  Restart the TV once for the full memory saving (it had %s MB free before).\n' "$G$B" "$N" "$FREE_BEFORE" | tee -a "$LOG"
-say "Switch looks: Menu › Theme.    Undo everything: ${B}make restore${N}    Full log: $LOG"
+printf '\n%s✓ Done.%s\n' "$G$B" "$N" | tee -a "$LOG"
+say "${B}Now restart your TV once${N} (unplug it for 10 seconds, or Settings › Device Preferences › Restart)."
+say "It should start straight into Lite Home and have more free memory (it had $FREE_BEFORE MB before)."
+say "If it doesn't, run ${B}make restore${N} to go back to normal."
+say "Switch looks: Menu › Theme.    Full log: $LOG"

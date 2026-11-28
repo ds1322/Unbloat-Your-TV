@@ -25,12 +25,13 @@ step say in one line what happens next. Never paste raw logs unless asked; summa
      vendor demo/tracking apps)? **all** or **none**. All are reversible.
 4. **Run the installer** from the repo root and stream its output:
    ```
-   ./install.sh --ip <IP> --look <holo|glass> --debloat <all|none> --reboot-test yes --yes
+   ./install.sh --ip <IP> --look <holo|glass> --debloat <all|none> --yes
    ```
    - It prints `[n/7] …` steps. Relay each one as it appears, with the ✓ / ! lines under it.
    - The first run downloads build tools (about 1.5 GB) and can take a while. Say so up front.
    - When it says **press Allow**, tell the user to look at their TV and accept (tick "Always allow").
-5. **Wrap up.** Tell them: what changed, that one TV restart gives the full memory saving, how to undo
+5. **Wrap up.** Ask them to **restart the TV once themselves** (unplug for 10 s, or Settings › Device
+   Preferences › Restart) and confirm it opens Lite Home. Then tell them what changed, how to undo
    (`make restore`), and that Menu › Theme switches the look.
 
 ## When something fails
@@ -44,7 +45,7 @@ one sentence, fix it, rerun.
 | Can't connect / `offline` | Same Wi-Fi? TV awake? IP changed (check again on the TV)? |
 | Build tools fail on macOS | Show the Homebrew error. Outdated Command Line Tools → System Settings › Software Update. |
 | No Mac/Homebrew | Use a prebuilt APK from GitHub Releases: `./install.sh --apk <file> …` |
-| Wrong home screen / white screen | The installer restores automatically; otherwise run `make restore`. |
+| Wrong home screen / white screen after the restart | Run `make restore` (needs the TV reachable again: rerun `adb connect <IP>:5555` first). |
 
 ## Removing more apps (only if the user asks)
 
